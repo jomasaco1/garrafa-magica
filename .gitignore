@@ -1,0 +1,5 @@
+build/
+managed_components/
+components/mbedtls/
+sdkconfig
+sdkconfig.old

@@ -1,0 +1,3 @@
+components/mbedtls nao esta no repositorio: e criado por ../prepara_mbedtls.sh
+a partir do ESP-IDF 6.0.3 instalado, com a correcao em ../patches (DIG-694).
+Deixa de ser preciso quando o ESP-IDF instalado ja tiver a correcao.

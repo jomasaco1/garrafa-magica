@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Garrafa Mágica</title>
+<style>
+:root{color-scheme:dark;--marca:#f0a030;--luz:#f0a030;--fundo:#14110f;--peca:#211c18;--linha:#3d342c;--texto:#f3ebe1;--fraco:#b3a595}
+*{box-sizing:border-box}
+body{font:17px/1.45 Georgia,"Noto Serif",serif;max-width:440px;margin:0 auto;padding:20px 18px 40px;background:var(--fundo);color:var(--texto)}
+h1{font-size:28px;font-weight:400;margin:0;text-align:center}
+h2{font-size:17px;font-weight:400;color:var(--fraco);margin:26px 0 10px}
+#g{display:block;width:150px;height:250px;margin:10px auto 14px;padding:0;border:0;background:none;cursor:pointer}
+#g svg{width:100%;height:100%;overflow:visible}
+#liq{fill:var(--luz);transform:translateY(var(--nivel,150px));transition:fill .9s,opacity .9s,transform .5s ease-out}
+#halo{fill:var(--luz);filter:blur(26px);transition:fill .9s,opacity .9s}
+.apagada #liq{opacity:.12}#halo{opacity:var(--forca,1)}.apagada #halo{opacity:0}
+#h{text-align:center;color:var(--fraco);margin:0 0 6px;min-height:1.5em}
+button,input{font:inherit;color:inherit}
+button,input:not([type=range]):not([type=color]){width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--linha);background:var(--peca);margin-bottom:8px}
+button{cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+#cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+#cores button,#cores label{aspect-ratio:1;width:100%;padding:0;margin:0;border-radius:50%;border:2px solid var(--linha);position:relative;overflow:hidden;cursor:pointer}
+#cores label{background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#cores input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#efeitos,#t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#efeitos button,#t button{margin:0}
+button.on{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+input[type=range]{width:100%;height:36px;accent-color:var(--marca);margin:0}
+#abre{display:block;width:100%;margin-top:30px}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.topo button{width:auto;margin:0;padding:8px 16px}
+.topo h1{font-size:23px;text-align:left}
+details{background:var(--peca);border:1px solid var(--linha);border-radius:14px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:14px;display:flex;gap:13px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary>svg{width:38px;height:38px;padding:9px;flex:none;border-radius:10px;border:1px solid var(--linha);fill:none;stroke:var(--marca);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+summary span{flex:1;min-width:0}
+summary small{display:block;color:var(--fraco);font-size:14px;overflow-wrap:anywhere}
+summary::after{content:"";width:9px;height:9px;margin:-5px 6px 0 0;border:solid var(--fraco);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+details[open] summary::after{transform:rotate(225deg);margin-top:5px}
+.corpo{padding:14px;border-top:1px solid var(--linha)}
+.corpo>:last-child{margin-bottom:0}
+.corpo button,.corpo input{background:var(--fundo)!important}
+.corpo p{margin:0 0 10px;color:var(--fraco);font-size:15px}
+.corpo p:empty{display:none}
+#redes button{display:flex;align-items:center;gap:10px;text-align:left}
+#redes b{flex:1;font-weight:400;overflow-wrap:anywhere}
+.sinal{display:flex;align-items:flex-end;gap:2px;height:16px}
+.sinal i{width:4px;background:var(--linha);border-radius:1px}
+.sinal i.s{background:var(--marca)}
+pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:0}
+label.c{display:block;color:var(--fraco);margin:4px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="apagada">
+<main id="ini">
+<h1>Garrafa Mágica</h1>
+<button id="g" aria-label="Ligar ou desligar">
+<svg viewBox="0 0 150 250" aria-hidden="true">
+<ellipse id="halo" cx="75" cy="165" rx="62" ry="74"/>
+<clipPath id="dentro"><path d="M68 34h14v32c0 17 26 21 26 40v117a10 10 0 0 1-10 10H52a10 10 0 0 1-10-10V106c0-19 26-23 26-40z"/></clipPath>
+<g clip-path="url(#dentro)"><rect id="liq" x="36" y="0" width="78" height="240"/></g>
+<path d="M61 14h28v14l-3 4v34c0 14 26 18 26 40v118a14 14 0 0 1-14 14H52a14 14 0 0 1-14-14V106c0-22 26-26 26-40V32l-3-4z" fill="none" stroke="#f3ebe1" stroke-opacity=".7" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M34 190 116 150v32L34 222z" fill="#14110f" fill-opacity=".72" stroke="#f3ebe1" stroke-opacity=".45"/>
+</svg>
+</button>
+<p id="h" role="status">A ligar à garrafa...</p>
+
+<h2>Cor</h2>
+<div id="cores"></div>
+<h2><label for="b">Brilho <span id="bv"></span></label></h2>
+<input id="b" type="range" min="1" max="100">
+<h2>Efeito</h2>
+<div id="efeitos"></div>
+
+<button id="abre">Definições</button>
+</main>
+
+<main id="defs" hidden>
+<div class="topo"><button id="volta">Voltar</button><h1>Definições</h1></div>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 13a10 10 0 0 1 13 0M9 16.6a5 5 0 0 1 6 0M12 20h.01"/></svg><span>Rede de casa<small id="cr"></small></span></summary>
+<div class="corpo">
+<button id="pr">Procurar redes</button>
+<p id="pm" role="status"></p>
+<div id="redes"></div>
+<label class="c" for="s">Nome da rede (2,4 GHz)</label>
+<input id="s" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+<label class="c" for="p">Senha</label>
+<input id="p" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+<button id="w">Testar e guardar</button>
+<p id="wm" role="status"></p>
+<button id="wt" hidden>Tentar já a rede guardada</button>
+</div>
+</details>
+<details name="d" id="cap">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v10M8.5 14.5a5 5 0 1 1 7 0M5.6 17.4a9 9 0 1 1 12.8 0"/></svg><span>Rede da garrafa<small id="cx"></small></span></summary>
+<div class="corpo">
+<p>Serve para chegar a esta página sem a rede de casa: liga o telemóvel a ela e a página abre sozinha. Se não abrir, toca em «Iniciar sessão na rede» ou vai a http://192.168.4.1</p>
+<button id="al">Ligar durante 5 minutos</button>
+<label class="c" for="an">Nome</label>
+<input id="an" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+<label class="c" for="as">Senha (8 letras ou mais, sem acentos)</label>
+<input id="as" type="text" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off">
+<button id="ag">Guardar nome e senha</button>
+<p id="am" role="status"></p>
+</div>
+</details>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/></svg><span>Instalação<small id="ci"></small></span></summary>
+<div class="corpo">
+<label class="c" for="fa">Fonte (A a 5 V)</label>
+<input id="fa" type="number" min="0.5" max="10" step="0.1">
+<label class="c" for="nl">Número de LEDs</label>
+<input id="nl" type="number" min="1" max="300" step="1">
+<button id="cfg">Guardar instalação</button>
+<p id="im" role="status"></p>
+</div>
+</details>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3.5"/></svg><span>Testes da fita<small id="ct"></small></span></summary>
+<div class="corpo">
+<div id="t"></div>
+</div>
+</details>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Estado<small id="ce"></small></span></summary>
+<div class="corpo">
+<pre id="e"></pre>
+</div>
+</details>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Atualizar<small id="ca"></small></span></summary>
+<div class="corpo">
+<input id="f" type="file" accept=".bin" aria-label="Ficheiro de atualização">
+<button id="o">Enviar atualização</button>
+<p id="m" role="status"></p>
+</div>
+</details>
+<details name="d">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v10H3zM2 7h20v4H2zM12 7v14M12 7S10 2 7.5 3.5 9 7 12 7zM12 7s2-5 4.500-3.500S15 7 12 7z"/></svg><span>Preparar para oferecer<small id="co"></small></span></summary>
+<div class="corpo">
+<p>Esquece a rede de casa e reinicia, pronta para outra pessoa a configurar com a app. A instalação e o nome e a senha da rede da garrafa mantêm-se.</p>
+<button id="r">Esquecer a rede e reiniciar</button>
+<p id="rm" role="status"></p>
+</div>
+</details>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+let ocupado=false,aTestar=false,ult=null;
+// [nome, R, G, B, W, cor no ecrã]
+const cores=[["Âmbar",255,90,0,60,"#ff9d2e"],["Branco quente",0,0,0,255,"#ffe2b0"],["Vermelho",255,0,0,0,"#f02a1d"],["Rosa",255,0,90,40,"#ff5c9a"],["Roxo",140,0,255,0,"#8f3dff"],["Azul",0,0,255,0,"#2b50ff"],["Turquesa",0,200,160,0,"#19cbb0"],["Verde",0,255,0,0,"#25c43a"],["Lima",150,255,0,0,"#a6e01f"],["Dourado",255,150,0,30,"#ffc02e"],["Branco frio",150,170,255,255,"#eaf0ff"]];
+const efeitos=["Cor fixa","Vela","Respiração","Arco-íris","Cintilação","Whisky"];
+const testes=["Apagar","Vermelho","Verde","Azul","Branco (W)","LED a correr","Primeiro e último","Tudo ligado"];
+const post=async u=>{const r=await fetch(u,{method:"POST"});if(!r.ok)throw 0;mostra(await r.json())};
+const faz=u=>post(u).catch(()=>$("h").textContent="A garrafa não respondeu. Tenta outra vez.");
+const botao=(pai,nome,fn)=>{const b=document.createElement("button");b.textContent=nome;b.onclick=fn;$(pai).append(b);return b};
+cores.forEach(c=>{const b=botao("cores","",()=>faz(`/cor?r=${c[1]}&g=${c[2]}&b=${c[3]}&w=${c[4]}`));b.style.background=c[5];b.title=c[0];b.setAttribute("aria-label",c[0])});
+{const l=document.createElement("label"),i=document.createElement("input");i.type="color";i.value="#ff9900";l.title="Outra cor";i.setAttribute("aria-label","Outra cor");
+i.onchange=()=>{const v=[1,3,5].map(k=>parseInt(i.value.substr(k,2),16)),w=Math.min(...v);faz(`/cor?r=${v[0]-w}&g=${v[1]-w}&b=${v[2]-w}&w=${w}`)};l.append(i);$("cores").append(l)}
+efeitos.forEach((n,i)=>botao("efeitos",n,()=>faz("/teste?n="+(8+i))));
+testes.forEach((n,i)=>botao("t",n,()=>faz("/teste?n="+i)));
+const tempo=s=>s>=5400?Math.round(s/3600)+" h":s>=90?Math.round(s/60)+" min":s+" s";
+const voz={ligada:"ligada",sem_ligacao:"sem ligação ao serviço",por_associar:"por associar na app ESP RainMaker",indisponivel:"indisponível"};
+const rede=e=>({por_configurar:"à espera da app (QR) ou desta página",sem_rede:"por configurar",a_ligar:"a ligar...",a_testar:"a testar a rede nova...",ligado:e.ip,
+  em_espera:`desligada (${e.wifi_motivo}), tenta daqui a ${tempo(e.proxima_s)}`,desistiu:`desistiu (${e.wifi_motivo})`})[e.wifi]||e.wifi;
+const ap=e=>!e.ap?"desligada":"ligada"+(e.ap_clientes?`, ${e.ap_clientes} ${e.ap_clientes>1?"aparelhos":"aparelho"}`:"")+(e.ap_s?`, desliga daqui a ${tempo(e.ap_s)}`:e.wifi=="ligado"?"":" até haver rede de casa");
+const luz=e=>{
+  if(e.teste==9||e.teste==13)return"#f0a030";
+  if(e.teste==11)return"#e05aa0";
+  const[r,g,b,w]=e.cor,m=Math.max(r,g,b,w,1);
+  return`rgb(${[[r,255],[g,225],[b,170]].map(([c,q])=>Math.min(255,Math.round((c+w*q/255)*255/m))).join()})`};
+// Brilho = nivel do liquido: 1% deixa um fundo, 100% chega ao gargalo
+const enche=b=>{const s=document.documentElement.style;s.setProperty("--nivel",216-(b-1)*150/99+"px");s.setProperty("--forca",.35+.65*b/100)};
+function mostra(e){
+  ult=e;
+  const on=e.teste!=0;
+  document.body.className=on?"":"apagada";
+  document.documentElement.style.setProperty("--luz",luz(e));
+  $("h").textContent=on?`${e.nome}, brilho ${e.brilho}%`:"Apagada. Toca na garrafa para acender.";
+  [...$("efeitos").children].forEach((b,i)=>b.className=i+8==e.teste?"on":"");
+  [...$("t").children].forEach((b,i)=>b.className=i==e.teste?"on":"");
+  if(document.activeElement!=$("b")){$("b").value=e.brilho;$("bv").textContent=e.brilho+"%";enche(e.brilho)}
+  if(document.activeElement!=$("fa"))$("fa").value=(e.fonte_ma/1000).toFixed(1);
+  if(document.activeElement!=$("nl"))$("nl").value=e.num_leds;
+  $("e").textContent=`Versão ${e.versao} (${e.particao})${e.confirmado?"":" por confirmar"}\nArranque: ${e.arranque}, há ${tempo(e.segundos)}\nRede de casa: ${rede(e)}\nVoz e app: ${voz[e.voz]||e.voz}\nRede da garrafa: ${ap(e)}\nConsumo estimado: ${e.ma} mA (placa ${e.ma_placa} + fita ${e.ma_fita})\nLimite da fita: ${e.limite_ma} mA${e.cortando?", a cortar":""}\nMemória livre: ${Math.round(e.ram_livre/1024)} KB (mínimo ${Math.round(e.ram_minima/1024)})`;
+  $("cr").textContent=e.wifi=="ligado"?"Ligada, "+e.ip:rede(e);
+  {const a=ap(e);$("cx").textContent=a[0].toUpperCase()+a.slice(1)}
+  $("al").hidden=e.ap&&e.wifi!="ligado";$("al").textContent=e.ap?"Manter mais 5 minutos":"Ligar durante 5 minutos";
+  $("ci").textContent=`${e.num_leds} LEDs, fonte de ${(e.fonte_ma/1000).toFixed(1).replace(".",",")} A`;
+  $("ct").textContent=e.teste>0&&e.teste<8?"A correr: "+e.nome:"Cores simples e LED a correr";
+  $("ce").textContent=`Voz ${voz[e.voz]||e.voz}, ${e.ma} mA${e.cortando?" (limite a cortar)":""}`;
+  $("ca").textContent="Versão "+e.versao;
+  $("co").textContent="Esquecer esta rede";
+  $("wt").hidden=!(e.wifi=="em_espera"||e.wifi=="desistiu");
+  if(aTestar&&e.wifi_teste!="a_testar"){
+    aTestar=false;$("w").disabled=false;
+    $("wm").textContent=e.wifi_teste=="ok"?`Ligado e guardado. Na rede de casa, o endereço é http://${e.ip}`:`Não ficou guardada: ${e.wifi_motivo}.`;
+    if(e.wifi_teste=="ok")$("p").value="";
+  }
+}
+async function le(){if(ocupado||document.hidden)return;try{mostra(await(await fetch("/estado")).json())}catch(x){$("h").textContent="Sem ligação à garrafa. A tentar..."}}
+$("g").onclick=()=>faz("/liga?v="+(ult&&ult.teste!=0?0:1));
+$("b").oninput=()=>{$("bv").textContent=$("b").value+"%";enche(+$("b").value)};
+$("b").onchange=()=>{faz("/teste?b="+$("b").value);$("b").blur()};
+$("cfg").onclick=async()=>{
+  const f=Math.round(parseFloat($("fa").value)*1000),n=parseInt($("nl").value,10);
+  try{const r=await fetch(`/config?fonte=${f}&leds=${n}`,{method:"POST"});
+    if(!r.ok){$("im").textContent=await r.text();return}
+    mostra(await r.json());$("im").textContent="Instalação guardada."}catch(x){$("im").textContent="Sem resposta da garrafa."}
+};
+$("w").onclick=async()=>{
+  try{
+    const r=await fetch("/wifi",{method:"POST",body:$("s").value+"\n"+$("p").value});
+    if(!r.ok){$("wm").textContent=await r.text();return}
+    aTestar=true;$("w").disabled=true;
+    $("wm").textContent="A testar, até 30 s. Se o telemóvel sair da rede da garrafa, volta a entrar: o resultado aparece aqui.";
+  }catch(x){$("wm").textContent="Sem resposta da garrafa."}
+};
+$("wt").onclick=async()=>{try{await fetch("/wifi/tentar",{method:"POST"});le()}catch(x){}};
+// Rede da garrafa. Mudar o nome ou a senha desliga quem la estiver: avisa antes
+$("cap").ontoggle=async()=>{
+  if(!$("cap").open)return;
+  try{const d=await(await fetch("/ap")).json();$("an").value=d.nome;$("as").value=d.senha;$("am").textContent=""}catch(x){$("am").textContent="Sem resposta da garrafa."}
+};
+$("al").onclick=async()=>{try{await fetch("/ap/ligar",{method:"POST"});await espera(700);le()}catch(x){$("am").textContent="Sem resposta da garrafa."}};
+let avisado="";
+$("ag").onclick=async()=>{
+  const n=$("an").value.trim(),s=$("as").value,v=n+"\n"+s;
+  if(new TextEncoder().encode(n).length>32||!n||!/^[ -~]{8,63}$/.test(s)){$("am").textContent="O nome vai de 1 a 32 letras (as com acento contam a dobrar) e a senha de 8 a 63, sem acentos.";return}
+  const nela=location.hostname=="192.168.4.1"||ult&&ult.ap_clientes>0;
+  if(nela&&avisado!=v){avisado=v;$("am").textContent=`Quem está na rede da garrafa vai sair dela. Para voltar, entra em «${n}» com a senha «${s}». Toma nota e carrega outra vez para guardar.`;return}
+  avisado="";
+  try{const r=await fetch("/ap",{method:"POST",body:v});
+    $("am").textContent=r.ok?`Guardado. A rede é «${n}» com a senha «${s}».`:await r.text();
+  }catch(x){$("am").textContent=`Sem resposta. Procura a rede «${n}»; se não aparecer, usa a antiga.`}
+};
+let certo=0;
+$("r").onclick=async()=>{
+  if(Date.now()-certo>5000){certo=Date.now();$("r").textContent="Carrega outra vez para confirmar";setTimeout(()=>$("r").textContent="Esquecer a rede e reiniciar",5000);return}
+  try{$("rm").textContent=await(await fetch("/repor",{method:"POST"})).text()}catch(x){$("rm").textContent="A reiniciar."}
+};
+$("o").onclick=()=>{
+  const f=$("f").files[0];if(!f){$("m").textContent="Escolhe primeiro o ficheiro .bin";return}
+  const x=new XMLHttpRequest();ocupado=true;$("o").disabled=true;
+  x.upload.onprogress=e=>$("m").textContent="A enviar: "+Math.round(100*e.loaded/e.total)+"%";
+  x.onload=()=>$("m").textContent=x.responseText;
+  x.onerror=()=>$("m").textContent="Ligação perdida. Confirma a versão no estado.";
+  x.onloadend=()=>{ocupado=false;$("o").disabled=false};
+  x.open("POST","/ota");x.send(f);
+};
+// Procurar redes: o resultado aparece 2 a 3 s depois
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+$("pr").onclick=async()=>{
+  $("pr").disabled=true;$("redes").replaceChildren();$("pm").textContent="A procurar...";
+  let d=null;
+  try{await fetch("/redes",{method:"POST"})}catch(x){}
+  for(let i=0;i<12;i++){
+    await espera(1000);
+    try{d=await(await fetch("/redes")).json();if(d.estado!="a_procurar")break}catch(x){}
+  }
+  $("pr").disabled=false;$("pr").textContent="Procurar outra vez";
+  if(!d||d.estado!="pronta"){$("pm").textContent="Não consegui procurar agora. Tenta outra vez ou escreve o nome.";return}
+  $("pm").textContent=d.redes.length?"Toca na tua rede:":"Nenhuma rede encontrada.";
+  d.redes.forEach(r=>{
+    const b=document.createElement("button"),n=document.createElement("b"),s=document.createElement("span");
+    n.textContent=r.nome+(r.aberta?" (sem senha)":"");s.className="sinal";
+    const f=r.rssi>-60?4:r.rssi>-70?3:r.rssi>-80?2:1;
+    s.setAttribute("role","img");s.setAttribute("aria-label","Sinal "+f+" de 4");
+    for(let k=1;k<5;k++){const i=document.createElement("i");i.style.height=k*4+"px";if(k<=f)i.className="s";s.append(i)}
+    b.append(n,s);
+    b.onclick=()=>{$("s").value=r.nome;$("redes").replaceChildren();$("pm").textContent="";$("p").value="";(r.aberta?$("w"):$("p")).focus()};
+    $("redes").append(b)});
+};
+const vista=()=>{const d=location.hash=="#definicoes";$("defs").hidden=!d;$("ini").hidden=d;scrollTo(0,0)};
+$("abre").onclick=()=>location.hash="definicoes";
+$("volta").onclick=()=>{history.replaceState(null,"",location.pathname);vista()};
+onhashchange=vista;vista();
+le();setInterval(le,3000);
+</script>
+</body>
+</html>
