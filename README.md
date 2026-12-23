@@ -92,7 +92,8 @@ curl http://garrafa-magica.local/estado
 
 ## Gravar por USB
 
-Só é preciso numa placa nova ou se a garrafa deixar de responder:
+Só é preciso numa placa nova ou se a garrafa deixar de responder. Numa placa que já teve outro
+programa, corre antes, **uma única vez**, `idf.py -p /dev/ttyACM0 erase-flash`.
 
 ```bash
 source ~/esp/esp-idf/export.sh
