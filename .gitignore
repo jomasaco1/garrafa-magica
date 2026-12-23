@@ -3,3 +3,6 @@ managed_components/
 components/mbedtls/
 sdkconfig
 sdkconfig.old
+qr_*.svg
+qr_*.png
+.venv/

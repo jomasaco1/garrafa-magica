@@ -65,6 +65,9 @@ Testes das contas, no PC e sem placa: `./testes/corre.sh`
 
 ## Atualizar sem cabo
 
+Para voltar a uma versão publicada, sem compilar, usa o `.bin` das
+[Releases](https://github.com/jomasaco1/garrafa-magica/releases) a partir do passo 2.
+
 1. Sobe o `PROJECT_VER` em `CMakeLists.txt` e compila.
 2. Na página: Definições, Atualizar, escolhe o `.bin` e envia.
 3. Abre a página nos **5 minutos** seguintes e confirma a versão.
@@ -89,9 +92,23 @@ idf.py -p /dev/ttyACM0 flash
 > **Não uses `erase-flash` numa garrafa já oferecida.** Apaga a identidade da placa: o QR impresso
 > deixa de servir. O comando acima mantém o Wi-Fi, a instalação e o QR.
 
-Numa placa nova, a consola série mostra o conteúdo do QR no primeiro arranque, na linha que começa
-por `a espera da app. QR:`. Põe esse texto num gerador de QR **offline**. Depois, na página, em
-Definições, Instalação, indica o número de LEDs e a corrente do carregador a 5 V.
+### O QR de uma placa nova
+
+Cada placa cria o seu código no primeiro arranque. Enquanto não tiver Wi-Fi guardado, escreve-o na
+consola série, na linha que começa por `a espera da app. QR:`.
+
+1. Abre a consola com `idf.py -p /dev/ttyACM0 monitor` e copia essa linha (sai-se com Ctrl+]).
+2. Gera o QR neste computador, sem enviar o código a nenhum site:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install segno
+.venv/bin/python ferramentas/gera_qr.py
+```
+
+Cola a linha quando ele pedir. Ficam criados `qr_garrafa.svg` e `qr_garrafa.png`. Imprime-o preto sobre
+branco, com a margem e pelo menos 3 cm de lado. **Não o publiques**: serve para configurar a garrafa.
+
+Depois, na página, em Definições, Instalação, indica o número de LEDs e a corrente do carregador a 5 V.
 
 ## Criar um efeito
 
@@ -116,6 +133,7 @@ O comando de voz é criado sozinho, até 8 efeitos.
 | `main/web.c`, `pagina.html` | Página, API e atualização |
 | `main/portal.c`, `dns.h` | Abrir a página sozinha ao entrar na rede da garrafa |
 | `main/config.h` | Pinos, consumos, nomes e tempos |
+| `ferramentas/gera_qr.py` | Gera o QR de uma placa nova |
 
 A API está em [docs/API.md](docs/API.md).
 
