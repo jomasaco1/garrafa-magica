@@ -12,3 +12,7 @@ esp_err_t configura_testa(wifi_config_t *w);
 bool configura_ativa(void);
 // Ja ha rede: devolve a memoria do Bluetooth.
 void configura_dispensa(void);
+
+// Texto do QR desta placa, para o mostrar na pagina. Falha se nao houver identidade.
+#include <stddef.h>
+esp_err_t configura_qr(char *texto, size_t tam);

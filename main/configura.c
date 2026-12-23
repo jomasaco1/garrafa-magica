@@ -49,6 +49,15 @@ static esp_err_t identidade(char nome[12], char codigo[9])
     return ESP_OK;
 }
 
+esp_err_t configura_qr(char *texto, size_t tam)
+{
+    char nome[12], codigo[9];
+    ESP_RETURN_ON_ERROR(identidade(nome, codigo), TAG, "sem identidade RainMaker");
+    const int n = snprintf(texto, tam, "{\"ver\":\"v1\",\"name\":\"%s\",\"username\":\"%s\","
+                           "\"pop\":\"%s\",\"transport\":\"ble\"}", nome, UTILIZADOR, codigo);
+    return n > 0 && (size_t)n < tam ? ESP_OK : ESP_ERR_INVALID_SIZE;
+}
+
 esp_err_t configura_inicia(void)
 {
     // O gestor guarda os ponteiros: tem de ser tudo estatico
@@ -78,8 +87,8 @@ esp_err_t configura_inicia(void)
         return e;
     }
     s_ativa = true;
-    ESP_LOGI(TAG, "a espera da app. QR: {\"ver\":\"v1\",\"name\":\"%s\",\"username\":\"%s\","
-             "\"pop\":\"%s\",\"transport\":\"ble\"}", nome, UTILIZADOR, codigo);
+    char qr[128];
+    if (configura_qr(qr, sizeof(qr)) == ESP_OK) ESP_LOGI(TAG, "a espera da app. QR: %s", qr);
     return ESP_OK;
 }
 

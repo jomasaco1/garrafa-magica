@@ -52,6 +52,7 @@ details[open] summary::after{transform:rotate(225deg);margin-top:5px}
 .sinal{display:flex;align-items:flex-end;gap:2px;height:16px}
 .sinal i{width:4px;background:var(--linha);border-radius:1px}
 .sinal i.s{background:var(--marca)}
+#qr{display:block;width:100%;max-width:300px;margin:0 auto 12px;border-radius:8px}
 pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:0}
 label.c{display:block;color:var(--fraco);margin:4px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -140,6 +141,15 @@ label.c{display:block;color:var(--fraco);margin:4px 0}
 <input id="f" type="file" accept=".bin" aria-label="Ficheiro de atualização">
 <button id="o">Enviar atualização</button>
 <p id="m" role="status"></p>
+</div>
+</details>
+<details name="d" id="cqr">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg><span>Código QR<small>Para emparelhar com a app</small></span></summary>
+<div class="corpo">
+<p>É único desta garrafa. Guarda-o ou imprime-o de novo se perderes o rótulo, e não o publiques.</p>
+<canvas id="qr" role="img" aria-label="Código QR desta garrafa" hidden></canvas>
+<p id="qm" role="status"></p>
+<button id="qg" hidden>Guardar imagem</button>
 </div>
 </details>
 <details name="d">
@@ -281,6 +291,43 @@ $("pr").onclick=async()=>{
     b.onclick=()=>{$("s").value=r.nome;$("redes").replaceChildren();$("pm").textContent="";$("p").value="";(r.aberta?$("w"):$("p")).focus()};
     $("redes").append(b)});
 };
+// QR versao 6, correcao M, mascara 0: chega para o texto desta garrafa (ate 106 bytes)
+function fazQr(txt){
+  const N=41,b=new TextEncoder().encode(txt),s=[];if(b.length>106)throw Error("texto longo");
+  const poe=(v,n)=>{while(n--)s.push(v>>n&1)};
+  poe(4,4);poe(b.length,8);b.forEach(x=>poe(x,8));poe(0,4);while(s.length%8)s.push(0);
+  const d=[];for(let i=0;i<s.length;i+=8)d.push(parseInt(s.slice(i,i+8).join(""),2));
+  for(let p=236;d.length<108;p^=253)d.push(p);
+  const E=[],L=[];for(let i=0,x=1;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x>255)x^=285}
+  const vezes=(x,y)=>x&&y?E[(L[x]+L[y])%255]:0;
+  let g=[1];for(let i=0;i<16;i++){const h=[...g,0];g.forEach((x,k)=>h[k+1]^=vezes(x,E[i]));g=h}
+  const B=[0,1,2,3].map(i=>d.slice(i*27,i*27+27)),C=B.map(q=>{const r=[...q,...Array(16).fill(0)];
+    for(let i=0;i<27;i++){const f=r[i];g.forEach((x,k)=>r[i+k]^=vezes(x,f))}return r.slice(27)});
+  const f=[];for(let i=0;i<27;i++)B.forEach(q=>f.push(q[i]));for(let i=0;i<16;i++)C.forEach(q=>f.push(q[i]));
+  const m=[...Array(N)].map(()=>Array(N).fill(null)),p=(l,c,v)=>{if(l>=0&&c>=0&&l<N&&c<N)m[l][c]=v?1:0};
+  for(const[l,c]of[[3,3],[3,N-4],[N-4,3]])for(let i=-4;i<5;i++)for(let j=-4;j<5;j++){const k=Math.max(Math.abs(i),Math.abs(j));p(l+i,c+j,k!=2&&k!=4)}
+  for(let i=8;i<N-8;i++){p(6,i,i%2==0);p(i,6,i%2==0)}
+  for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)p(34+i,34+j,Math.max(Math.abs(i),Math.abs(j))!=1);
+  const F=0x5412,z=i=>F>>i&1;
+  for(let i=0;i<6;i++)p(i,8,z(i));p(7,8,z(6));p(8,8,z(7));p(8,7,z(8));for(let i=9;i<15;i++)p(8,14-i,z(i));
+  for(let i=0;i<8;i++)p(8,N-1-i,z(i));for(let i=8;i<15;i++)p(N-15+i,8,z(i));p(N-8,8,1);
+  let k=0;for(let c=N-1;c>0;c-=2){if(c==6)c=5;for(let v=0;v<N;v++)for(let j=0;j<2;j++){
+    const x=c-j,l=(c+1&2)==0?N-1-v:v;if(m[l][x]===null){m[l][x]=(k<f.length*8?f[k>>3]>>7-(k&7)&1:0)^((l+x)%2==0?1:0);k++}}}
+  return m}
+$("cqr").ontoggle=async()=>{
+  if(!$("cqr").open)return;
+  try{
+    const r=await fetch("/qr");if(!r.ok){$("qm").textContent=await r.text();return}
+    const t=await r.text(),d=JSON.parse(t),m=fazQr(t),e=20,o=4*e,q=$("qr"),x=q.getContext("2d");
+    q.width=m.length*e+2*o;q.height=q.width+50;x.fillStyle="#fff";x.fillRect(0,0,q.width,q.height);x.fillStyle="#000";
+    m.forEach((l,i)=>l.forEach((v,j)=>v&&x.fillRect(o+j*e,o+i*e,e,e)));
+    x.font="34px monospace";x.textAlign="center";x.fillText(d.name+"   "+d.pop,q.width/2,q.width+8);
+    q.hidden=$("qg").hidden=false;
+    $("qm").textContent=`Na app, toca em + e lê o código quando a luz da placa pulsar em azul. Sem câmara: aparelho ${d.name}, código ${d.pop}.`;
+  }catch(x){$("qm").textContent="Sem resposta da garrafa. Fecha e abre este cartão."}
+};
+$("qg").onclick=()=>{const a=document.createElement("a");a.download="qr_garrafa.png";a.href=$("qr").toDataURL("image/png");a.click();
+  $("qm").textContent="Se a imagem não ficou guardada, faz uma captura de ecrã."};
 const vista=()=>{const d=location.hash=="#definicoes";$("defs").hidden=!d;$("ini").hidden=d;scrollTo(0,0)};
 $("abre").onclick=()=>location.hash="definicoes";
 $("volta").onclick=()=>{history.replaceState(null,"",location.pathname);vista()};

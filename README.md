@@ -35,6 +35,8 @@ A página abre sozinha, ou vai a <http://192.168.4.1>. Na rede de casa, o endere
 <http://garrafa-magica.local>. A rede da garrafa aparece durante 5 minutos depois de a
 ligar e fica sempre ativa quando não há Wi-Fi de casa.
 
+**Perdeste o QR?** A garrafa mostra-o na página, em Definições, Código QR. É sempre o mesmo.
+
 **Mudar de Wi-Fi:** na página, em Definições, Rede de casa. A ligação à voz mantém-se.
 
 **Botão BOOT:** um toque passa ao efeito seguinte. Carregar 8 segundos, até piscar, e largar
@@ -105,21 +107,18 @@ idf.py -p /dev/ttyACM0 flash
 
 ### O QR de uma placa nova
 
-Cada placa cria o seu código no primeiro arranque. Enquanto não tiver Wi-Fi guardado, escreve-o na
-consola série, na linha que começa por `a espera da app. QR:`.
+Cada placa cria o seu código no primeiro arranque e mostra-o na página:
 
-1. Abre a consola com `idf.py -p /dev/ttyACM0 monitor` e copia essa linha (sai-se com Ctrl+]).
-2. Gera o QR neste computador, sem enviar o código a nenhum site:
+1. Liga o telemóvel ou o computador à rede `Garrafa-Magica` e abre <http://192.168.4.1>.
+2. Em Definições, Código QR, carrega em «Guardar imagem».
+3. Em Definições, Instalação, indica o número de LEDs e a corrente do carregador a 5 V.
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install segno
-.venv/bin/python ferramentas/gera_qr.py
-```
+Imprime o QR preto sobre branco, com a margem e pelo menos 3 cm de lado. **Não o publiques** nem o
+geres num site: serve para configurar a garrafa. A página desenha-o sem internet.
 
-Cola a linha quando ele pedir. Ficam criados `qr_garrafa.svg` e `qr_garrafa.png`. Imprime-o preto sobre
-branco, com a margem e pelo menos 3 cm de lado. **Não o publiques**: serve para configurar a garrafa.
-
-Depois, na página, em Definições, Instalação, indica o número de LEDs e a corrente do carregador a 5 V.
+Em alternativa, sem a página: `ferramentas/gera_qr.py` faz o QR a partir da linha
+`a espera da app. QR:`, que a placa escreve na consola (`idf.py -p /dev/ttyACM0 monitor`) quando não
+tem Wi-Fi guardado. As instruções estão no início do ficheiro.
 
 ## Criar um efeito
 
@@ -152,7 +151,7 @@ A API está em [docs/API.md](docs/API.md).
 ## Segurança
 
 A página e a atualização **não pedem senha**. Quem estiver na mesma rede, ou na rede da garrafa,
-pode controlá-la e enviar-lhe firmware. Usa-a numa rede de confiança, não abras a porta 80 para a
+pode controlá-la, ver o código QR e enviar-lhe firmware. Usa-a numa rede de confiança, não abras a porta 80 para a
 internet e, se quiseres, muda a senha da garrafa em Definições, Rede da garrafa.
 
 ## Ideias para continuar

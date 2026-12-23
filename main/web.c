@@ -4,6 +4,7 @@
 #include <string.h>
 #include "ap.h"
 #include "config.h"
+#include "configura.h"
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_http_server.h"
@@ -252,6 +253,17 @@ static esp_err_t wifi_tentar(httpd_req_t *req)
     return httpd_resp_sendstr(req, "A tentar ligar");
 }
 
+// GET /qr: o texto do QR desta placa. A pagina desenha-o sozinha, sem internet.
+static esp_err_t qr(httpd_req_t *req)
+{
+    char t[128];
+    if (configura_qr(t, sizeof(t)) != ESP_OK)
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Esta placa ainda não tem código.");
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_sendstr(req, t);
+}
+
 // POST /repor?id=N   esquece a rede e reinicia, pronto para configurar com a app.
 // N e o "id" de /estado e so vale neste arranque: um pedido repetido pelo navegador,
 // entregue quando a peca volta a rede, apagaria a rede acabada de configurar.
@@ -374,7 +386,7 @@ void web_inicia(void)
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.stack_size = 8192;
     cfg.lru_purge_enable = true;
-    cfg.max_uri_handlers = 16;
+    cfg.max_uri_handlers = 20;
     ESP_ERROR_CHECK(httpd_start(&s, &cfg));
 
     const httpd_uri_t rotas[] = {
@@ -391,6 +403,7 @@ void web_inicia(void)
         { .uri = "/ap",     .method = HTTP_GET,  .handler = ap },
         { .uri = "/ap",     .method = HTTP_POST, .handler = ap },
         { .uri = "/ap/ligar", .method = HTTP_POST, .handler = ap_ligar },
+        { .uri = "/qr",     .method = HTTP_GET,  .handler = qr },
         { .uri = "/repor",  .method = HTTP_POST, .handler = repor },
         { .uri = "/ota",    .method = HTTP_POST, .handler = ota },
     };
