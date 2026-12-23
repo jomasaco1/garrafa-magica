@@ -9,7 +9,7 @@
 #define MAX_LEDS       300    // a fita e criada com este tamanho; num_leds (NVS) diz quantos acendem
 // Se vermelho e verde sairem trocados: LED_STRIP_COLOR_COMPONENT_FMT_RGBW
 #define ORDEM_CORES    LED_STRIP_COLOR_COMPONENT_FMT_GRBW
-#define BRILHO_INICIAL 50     // %
+#define BRILHO_INICIAL 30     // %, so o LED branco: qualquer carregador aguenta
 #define LED0_NO_GARGALO 1    // na garrafa, a fita comeca em cima e acaba no fundo
 #define MS_QUADRO      25
 #define MS_TRANSICAO   900    // ao mudar de cor ou de efeito, ligar e desligar

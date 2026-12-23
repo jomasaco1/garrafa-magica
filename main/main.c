@@ -19,7 +19,7 @@ void app_main(void)
     ESP_ERROR_CHECK(e);
     ESP_LOGI("main", "fita_c6 versao %s", esp_app_get_description()->version);
 
-    fita_inicia();   // como estava da ultima vez
+    fita_inicia();   // branco a 30%, sempre
     rede_inicia();
     voz_inicia();    // tem de vir antes de a rede comecar a ligar
     rede_arranca();

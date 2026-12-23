@@ -55,7 +55,8 @@ Picos de consumo do Wi-Fi e aquecimento durante várias horas dentro da garrafa.
 
 | Sintoma | Causa provável |
 |---|---|
-| Estado diz `QUEBRA DE TENSAO` | Carregador fraco ou fios finos. Desligar da ficha também pode contar. Nesse caso arranca apagada |
+| Estado diz `QUEBRA DE TENSAO` | Carregador fraco ou fios finos. Desligar da ficha também pode contar. Baixa a corrente em Definições, Instalação |
+| Branco passa a âmbar fraco no «tudo ligado» | A alimentação não aguenta. Desliga e volta a ligar: arranca em branco a 30%. Depois baixa a corrente na Instalação. O limite controla a média, não os picos |
 | Vermelho e verde trocados | Mudar `ORDEM_CORES` em `main/config.h` |
 | Piscadelas com a cor parada | Fio de dados comprido ou GND em falta. Também ajuda alimentar só o primeiro LED por um 1N4007 |
 | Último LED apagado no teste «Primeiro e último» | Fita interrompida ou número de LEDs errado |

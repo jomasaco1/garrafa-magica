@@ -5,7 +5,7 @@ Sem senha, na porta 80. Os pedidos que mudam alguma coisa são `POST`.
 | Pedido | O que faz |
 |---|---|
 | `GET /estado` | Tudo em JSON: versão, rede, voz, efeito, cor, consumo |
-| `POST /liga?v=1` | 1 liga como estava, 0 apaga |
+| `POST /liga?v=1` | 1 liga com o último efeito usado desde o arranque, 0 apaga |
 | `POST /teste?n=9&b=50` | Efeito (tabela abaixo) e brilho de 1 a 100. Ambos opcionais |
 | `POST /cor?r=255&g=90&b=0&w=60` | Cor fixa, 0 a 255 por canal. Os que faltam são 0 |
 | `POST /config?fonte=2400&leds=51` | Carregador em mA a 5 V (500 a 10000) e LEDs (1 a 300) |

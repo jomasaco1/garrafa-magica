@@ -20,7 +20,9 @@ static const uint32_t DM_CANAL[4] = { DM_R, DM_G, DM_B, DM_W };
 
 static led_strip_handle_t s_fita;
 static uint8_t s_quadro[MAX_LEDS][4];     // R, G, B, W pedidos pelo efeito atual
-static volatile int s_teste = 0;          // sem nada guardado, arranca apagada
+// Arranca SEMPRE assim (cor fixa, so o LED branco, a BRILHO_INICIAL). Nao guardar o ultimo efeito:
+// se o carregador nao aguentasse com ele, a garrafa prendia em cada arranque.
+static volatile int s_teste = 8;
 static volatile int s_brilho = BRILHO_INICIAL;
 static volatile int s_antes = 8;          // o que volta quando se liga (8 = cor fixa)
 static uint32_t s_brilho_q = 0;           // brilho mostrado x 256: segue s_brilho devagar
@@ -179,60 +181,6 @@ static void desenha(void)
     else s_brilho_q += alvo > s_brilho_q ? passo : -passo;
 }
 
-// ---- Ultimo estado: o candeeiro acende como estava ----
-typedef struct { uint8_t teste, brilho, cor[4], antes; } ultimo_t;
-static ultimo_t s_gravado;
-
-static ultimo_t estado_atual(void)
-{
-    ultimo_t u = { .teste = s_teste, .brilho = s_brilho, .antes = s_antes };
-    fita_cor_valores(u.cor);
-    return u;
-}
-
-static void carrega_ultimo(void)
-{
-    nvs_handle_t h;
-    ultimo_t u;
-    size_t n = sizeof(u);
-    if (nvs_open("fita", NVS_READONLY, &h) == ESP_OK) {
-        if (nvs_get_blob(h, "ultimo", &u, &n) == ESP_OK && n == sizeof(u) &&
-            u.teste < NUM_TESTES && u.antes > 0 && u.antes < NUM_TESTES && u.brilho >= 1 && u.brilho <= 100) {
-            s_brilho = u.brilho;
-            s_antes = u.antes;
-            for (int c = 0; c < 4; c++) s_cor[c] = u.cor[c];
-            // Depois de uma quebra de tensao arranca apagada, senao podia
-            // ficar a acender e a reiniciar sem parar
-            if (esp_reset_reason() != ESP_RST_BROWNOUT) s_teste = u.teste;
-        }
-        nvs_close(h);
-    }
-    s_gravado = estado_atual();
-}
-
-// Grava so 5 s depois da ultima mudanca, para poupar a flash
-static void grava_ultimo(void)
-{
-    static ultimo_t visto;
-    static int64_t desde;
-    ultimo_t u = estado_atual();
-    if (memcmp(&u, &visto, sizeof(u)) != 0) {
-        visto = u;
-        desde = esp_timer_get_time();
-        return;
-    }
-    if (memcmp(&u, &s_gravado, sizeof(u)) == 0 || esp_timer_get_time() - desde < 5000000) return;
-    s_gravado = u;                 // mesmo que falhe, nao insiste a cada quadro
-    nvs_handle_t h;
-    esp_err_t e = nvs_open("fita", NVS_READWRITE, &h);
-    if (e == ESP_OK) {
-        e = nvs_set_blob(h, "ultimo", &u, sizeof(u));
-        if (e == ESP_OK) e = nvs_commit(h);
-        nvs_close(h);
-    }
-    if (e != ESP_OK) ESP_LOGW(TAG, "guardar estado: %s", esp_err_to_name(e));
-}
-
 static void tarefa(void *arg)
 {
     int64_t premido = 0;          // instante em que se carregou, 0 = solto
@@ -259,7 +207,6 @@ static void tarefa(void *arg)
         if (!s_pausa) {
             desenha();
             mostra();
-            grava_ultimo();
         }
         vTaskDelay(pdMS_TO_TICKS(MS_QUADRO));
     }
@@ -285,7 +232,6 @@ static void carrega_config(void)
 void fita_inicia(void)
 {
     carrega_config();
-    carrega_ultimo();
 
     gpio_config_t b = {
         .pin_bit_mask = 1ULL << PINO_BOTAO,

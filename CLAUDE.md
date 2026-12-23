@@ -18,5 +18,5 @@ Responder em português europeu. Ler primeiro `README.md`; consumos em `docs/HAR
 ## Decisões
 - Matter posto de lado: a Google pede um hub. A voz usa o RainMaker.
 - A rede escolhida na app ou na página é testada antes de ser guardada.
-- Depois de uma quebra de tensão a fita arranca apagada, para não ficar a acender e a reiniciar.
+- A fita arranca sempre em branco (só o LED W) a 30%. Não guardar o último efeito: com um carregador fraco, a garrafa prendia em cada arranque.
 - O nome do projeto e do `.bin` continua `fita_c6`.

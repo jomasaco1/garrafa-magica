@@ -35,6 +35,9 @@ A página abre sozinha, ou vai a <http://192.168.4.1>. Na rede de casa, o endere
 <http://garrafa-magica.local>. A rede da garrafa aparece durante 5 minutos depois de a
 ligar e fica sempre ativa quando não há Wi-Fi de casa.
 
+**Ao ligar à corrente** acende sempre em branco suave, a 30%. Se um efeito for demais para o
+carregador, desliga e volta a ligar.
+
 **Perdeste o QR?** A garrafa mostra-o na página, em Definições, Código QR. É sempre o mesmo.
 
 **Mudar de Wi-Fi:** na página, em Definições, Rede de casa. A ligação à voz mantém-se.
