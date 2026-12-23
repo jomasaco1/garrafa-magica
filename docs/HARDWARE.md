@@ -7,7 +7,7 @@ dos 8 MB e **não se muda por atualização sem fios**: só por USB.
 
 | Partição | Tamanho | Para que serve |
 |---|---|---|
-| `nvs` | 48 KB | Wi-Fi, instalação, último estado |
+| `nvs` | 48 KB | Wi-Fi e instalação |
 | `fctry` | 24 KB | Identidade RainMaker. Se se perder, o QR impresso deixa de servir |
 | `ota_0`, `ota_1` | 3 MB cada | Duas versões do firmware |
 | `dados` | 1920 KB | Livre |

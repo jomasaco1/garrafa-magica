@@ -138,7 +138,7 @@ O comando de voz é criado sozinho, até 8 efeitos.
 
 | Ficheiro | O que faz |
 |---|---|
-| `main/fita.c` | Fita, limitador de corrente, botão e último estado |
+| `main/fita.c` | Fita, limitador de corrente e botão |
 | `main/efeitos.c`, `cor.h` | Contas dos efeitos e das cores |
 | `main/rede.c`, `espera.h`, `ap.h` | Wi-Fi de casa e rede da garrafa |
 | `main/configura.c` | Primeira configuração, por Bluetooth com o QR |
