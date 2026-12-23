@@ -12,7 +12,7 @@ dos 8 MB e **não se muda por atualização sem fios**: só por USB.
 | `ota_0`, `ota_1` | 3 MB cada | Duas versões do firmware |
 | `dados` | 1920 KB | Livre |
 
-Pinos: GPIO2 para a fita, GPIO9 para o botão BOOT. Evitar GPIO4, 5, 8, 9 e 15 (arranque) e
+Pinos: GPIO2 para a fita, GPIO8 para o LED RGB da placa, GPIO9 para o botão BOOT. Evitar GPIO4, 5, 8, 9 e 15 (arranque) e
 GPIO12 e 13 (USB) para outras coisas.
 
 ## Fita

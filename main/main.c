@@ -5,6 +5,7 @@
 #include "nvs_flash.h"
 #include "portal.h"
 #include "rede.h"
+#include "sinal.h"
 #include "voz.h"
 #include "web.h"
 
@@ -24,4 +25,5 @@ void app_main(void)
     rede_arranca();
     web_inicia();
     portal_inicia();
+    sinal_inicia();
 }

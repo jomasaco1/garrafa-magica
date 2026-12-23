@@ -14,7 +14,7 @@ Sem senha, na porta 80. Os pedidos que mudam alguma coisa são `POST`.
 | `POST /redes`, `GET /redes` | Procura redes; mostra o resultado |
 | `GET /ap`, `POST /ap` | Lê ou muda o nome e a senha da rede da garrafa. Corpo como em `/wifi` |
 | `POST /ap/ligar` | Liga a rede da garrafa, ou prolonga, 5 minutos |
-| `POST /repor` | Esquece o Wi-Fi e reinicia, pronta para configurar com o QR |
+| `POST /repor?id=N` | Esquece o Wi-Fi e reinicia, pronta para configurar com o QR. `N` é o `id` de `/estado`, que muda em cada arranque |
 | `POST /ota` | Atualiza. Corpo: o ficheiro `.bin` |
 
 | n | Efeito | n | Efeito |

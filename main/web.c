@@ -10,6 +10,7 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_ota_ops.h"
+#include "esp_random.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "fita.h"
@@ -21,6 +22,7 @@
 
 static const char *TAG = "web";
 static volatile bool s_por_confirmar = false;
+static uint32_t s_id = 0;                 // muda em cada arranque; ver repor()
 extern const char pagina_ini[] asm("_binary_pagina_html_start");
 
 // ---- Confirmacao do firmware novo ----
@@ -73,14 +75,14 @@ static esp_err_t estado(httpd_req_t *req)
     rede_info(&r);
     // "ma" e o total estimado: placa + fita. "limite_ma" e so da fita.
     snprintf(j, sizeof(j),
-             "{\"versao\":\"%s\",\"particao\":\"%s\",\"confirmado\":%s,"
+             "{\"id\":%lu,\"versao\":\"%s\",\"particao\":\"%s\",\"confirmado\":%s,"
              "\"arranque\":\"%s\",\"segundos\":%lld,\"ram_livre\":%lu,\"ram_minima\":%lu,"
              "\"voz\":\"%s\",\"ip\":\"%s\",\"wifi\":\"%s\",\"wifi_motivo\":\"%s\",\"wifi_teste\":\"%s\","
              "\"proxima_s\":%lu,\"ap\":%s,\"ap_clientes\":%d,\"ap_s\":%lu,"
              "\"teste\":%d,\"nome\":\"%s\",\"brilho\":%d,\"cor\":[%d,%d,%d,%d],"
              "\"ma\":%lu,\"ma_fita\":%lu,\"ma_placa\":%d,"
              "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s}",
-             esp_app_get_description()->version,
+             (unsigned long)s_id, esp_app_get_description()->version,
              esp_ota_get_running_partition()->label,
              s_por_confirmar ? "false" : "true", motivo_arranque(),
              (long long)(esp_timer_get_time() / 1000000),
@@ -250,10 +252,20 @@ static esp_err_t wifi_tentar(httpd_req_t *req)
     return httpd_resp_sendstr(req, "A tentar ligar");
 }
 
-// POST /repor   esquece a rede e reinicia, pronto para configurar com a app
+// POST /repor?id=N   esquece a rede e reinicia, pronto para configurar com a app.
+// N e o "id" de /estado e so vale neste arranque: um pedido repetido pelo navegador,
+// entregue quando a peca volta a rede, apagaria a rede acabada de configurar.
 static esp_err_t repor(httpd_req_t *req)
 {
-    httpd_resp_sendstr(req, "Rede esquecida. A reiniciar para configurar de novo.");
+    char q[32], v[12] = "";
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) httpd_query_key_value(q, "id", v, sizeof(v));
+    if (strtoul(v, NULL, 10) != s_id) {
+        ESP_LOGW(TAG, "pedido para esquecer a rede recusado: e de outro arranque");
+        httpd_resp_set_status(req, "409 Conflict");
+        return httpd_resp_sendstr(req, "Pedido antigo, nada mudou. Abre a página de novo.");
+    }
+    ESP_LOGW(TAG, "esquecer a rede: pedido na pagina");
+    httpd_resp_sendstr(req, "Rede esquecida. Quando a luz da placa pulsar em azul, lê o QR na app.");
     vTaskDelay(pdMS_TO_TICKS(300));
     rede_esquece();
     return ESP_OK;
@@ -346,6 +358,7 @@ static esp_err_t ota(httpd_req_t *req)
 
 void web_inicia(void)
 {
+    s_id = esp_random() | 1;               // nunca 0, que e o valor de um pedido sem id
     esp_ota_img_states_t st;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK &&
         st == ESP_OTA_IMG_PENDING_VERIFY) {

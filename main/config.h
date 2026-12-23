@@ -3,6 +3,8 @@
 // ---- Fita ----
 #define PINO_FITA      2      // GPIO2, com 330 ohm em serie ate ao DIN
 #define PINO_BOTAO     9      // BOOT, ativo a LOW
+#define PINO_SINAL     8      // LED RGB da placa: estado da configuracao (sinal.h)
+#define ORDEM_SINAL    LED_STRIP_COLOR_COMPONENT_FMT_GRB   // se verde e vermelho sairem trocados: FMT_RGB
 #define SEG_REPOR      8      // carregar tanto tempo esquece a rede (para configurar de novo)
 #define MAX_LEDS       300    // a fita e criada com este tamanho; num_leds (NVS) diz quantos acendem
 // Se vermelho e verde sairem trocados: LED_STRIP_COLOR_COMPONENT_FMT_RGBW

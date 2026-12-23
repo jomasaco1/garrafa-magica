@@ -244,7 +244,7 @@ static void tarefa(void *arg)
         if (!em_baixo && premido) {
             // So age ao largar: reiniciar com o BOOT em baixo pararia no modo de gravacao
             premido = 0;
-            if (longo) rede_esquece();
+            if (longo) { ESP_LOGW(TAG, "esquecer a rede: botao"); rede_esquece(); }
             else if (s_teste < TESTE_COR) fita_teste(TESTE_COR);        // apagada: acende
             else fita_teste(s_teste + 1 < NUM_TESTES ? s_teste + 1 : 0); // depois do ultimo, apaga
         }

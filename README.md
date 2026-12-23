@@ -13,14 +13,24 @@ Google Home ou pelo botão da placa.
 
 ## Usar
 
-**Primeira vez:** na app ESP RainMaker, toca em + e lê o QR que vem com a garrafa.
-Escolhe um Wi-Fi de 2,4 GHz.
+**Primeira vez:** quando a luz da placa pulsar em azul, toca em + na app ESP RainMaker e lê o QR
+que vem com a garrafa. Escolhe um Wi-Fi de 2,4 GHz e espera pela luz verde.
+
+| Luz da placa | Significa |
+|---|---|
+| Azul a pulsar | Pronta a emparelhar |
+| Amarelo a piscar | A experimentar a rede |
+| Verde, 5 segundos | Ligada. Depois apaga-se |
+| Vermelho, 5 segundos | A rede não serviu: nome ou senha errados |
+| Vermelho, um toque a cada 4 segundos | Sem Wi-Fi de casa, vai tentando |
+
+Se a app disser que não encontra o aparelho, a garrafa já tem uma rede guardada: esquece-a primeiro.
 
 **Voz:** na app Google Home, junta o serviço «ESP RainMaker» com a mesma conta.
 Depois diz «Ok Google, liga a Vela» ou «Ok Google, muda a Garrafa Mágica para azul».
 Testado só com um telemóvel Android.
 
-**Sem a app:** liga o telemóvel à rede `Garrafa-Magica` (senha de origem `garrafamagica`).
+**Sem a app** (funciona tudo menos a voz)**:** liga o telemóvel à rede `Garrafa-Magica` (senha de origem `garrafamagica`).
 A página abre sozinha, ou vai a <http://192.168.4.1>. Na rede de casa, o endereço é
 <http://garrafa-magica.local>. A rede da garrafa aparece durante 5 minutos depois de a
 ligar e fica sempre ativa quando não há Wi-Fi de casa.
@@ -132,6 +142,7 @@ O comando de voz é criado sozinho, até 8 efeitos.
 | `main/voz.c` | ESP RainMaker e Google Home |
 | `main/web.c`, `pagina.html` | Página, API e atualização |
 | `main/portal.c`, `dns.h` | Abrir a página sozinha ao entrar na rede da garrafa |
+| `main/sinal.c` | Luz da placa, com o estado da configuração |
 | `main/config.h` | Pinos, consumos, nomes e tempos |
 | `ferramentas/gera_qr.py` | Gera o QR de uma placa nova |
 
