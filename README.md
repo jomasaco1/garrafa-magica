@@ -38,6 +38,11 @@ ligar e fica sempre ativa quando não há Wi-Fi de casa.
 **Ao ligar à corrente** acende sempre em branco suave, a 30%. Se um efeito for demais para o
 carregador, desliga e volta a ligar.
 
+**Apagar sozinha:** na página, escolhe 15 ou 30 minutos, 1 ou 2 horas. No último minuto a luz baixa aos poucos.
+
+**Atualizar:** em Definições, Atualizar, carrega em «Procurar atualização». A garrafa vai buscar a versão
+nova a este repositório. Deixa a página aberta até dizer «Pronto». Nunca se atualiza sozinha.
+
 **Perdeste o QR?** A garrafa mostra-o na página, em Definições, Código QR. É sempre o mesmo.
 
 **Mudar de Wi-Fi:** na página, em Definições, Rede de casa. A ligação à voz mantém-se.
@@ -146,6 +151,7 @@ O comando de voz é criado sozinho, até 8 efeitos.
 | `main/web.c`, `pagina.html` | Página, API e atualização |
 | `main/portal.c`, `dns.h` | Abrir a página sozinha ao entrar na rede da garrafa |
 | `main/sinal.c` | Luz da placa, com o estado da configuração |
+| `main/atualiza.c` | Atualização pela internet, a partir das Releases |
 | `main/config.h` | Pinos, consumos, nomes e tempos |
 | `ferramentas/gera_qr.py` | Gera o QR de uma placa nova |
 

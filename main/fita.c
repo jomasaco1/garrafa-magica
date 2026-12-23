@@ -1,4 +1,5 @@
 #include "fita.h"
+#include "temporiza.h"
 #include "config.h"
 #include "efeitos.h"
 #include "driver/gpio.h"
@@ -25,6 +26,7 @@ static uint8_t s_quadro[MAX_LEDS][4];     // R, G, B, W pedidos pelo efeito atua
 static volatile int s_teste = 8;
 static volatile int s_brilho = BRILHO_INICIAL;
 static volatile int s_antes = 8;          // o que volta quando se liga (8 = cor fixa)
+static volatile uint32_t s_apaga_s = 0;   // temporizador: segundos desde o arranque, 0 = nenhum
 static uint32_t s_brilho_q = 0;           // brilho mostrado x 256: segue s_brilho devagar
 static volatile uint8_t s_cor[4] = { 0, 0, 0, 255 };   // valores do efeito «cor fixa»
 static volatile uint32_t s_fonte_ma = FONTE_MA_PADRAO;
@@ -152,6 +154,13 @@ static void desenha(void)
     static uint8_t cor[4];
     static int64_t inicio = -10000000;
     const int64_t agora = esp_timer_get_time();
+
+    uint32_t parte = 256;                      // do brilho escolhido, 256 = todo
+    const uint32_t fim = s_apaga_s;
+    if (fim) {
+        parte = tempo_parte(fim * 1000LL - agora / 1000);
+        if (parte == 0) { ESP_LOGI(TAG, "temporizador: apaga"); fita_teste(0); }
+    }
     const int novo = s_teste;
     uint8_t c[4];
     fita_cor_valores(c);
@@ -176,7 +185,8 @@ static void desenha(void)
     memcpy(visto, s_quadro, sizeof(visto));
 
     // O brilho tambem desliza: 0 a 100% em MS_TRANSICAO
-    const uint32_t alvo = (uint32_t)s_brilho * 256, passo = 100 * 256 * MS_QUADRO / MS_TRANSICAO;
+    // Apagada vale 0, para nao dar um clarao ao apagar pelo temporizador
+    const uint32_t alvo = novo ? (uint32_t)s_brilho * parte : 0, passo = 100 * 256 * MS_QUADRO / MS_TRANSICAO;
     if (tecnico || (alvo > s_brilho_q ? alvo - s_brilho_q : s_brilho_q - alvo) <= passo) s_brilho_q = alvo;
     else s_brilho_q += alvo > s_brilho_q ? passo : -passo;
 }
@@ -262,6 +272,7 @@ void fita_teste(int n)
 {
     if (n < 0 || n >= NUM_TESTES) return;
     if (n != 0) s_antes = n;
+    else s_apaga_s = 0;                        // apagar a mao cancela o temporizador
     s_teste = n;
     ESP_LOGI(TAG, "teste %d: %s", n, EFEITOS[n].nome);
 }
@@ -277,6 +288,21 @@ void fita_cor(uint8_t r, uint8_t g, uint8_t b, uint8_t w)
 void fita_cor_valores(uint8_t out[4])
 {
     for (int c = 0; c < 4; c++) out[c] = s_cor[c];
+}
+
+esp_err_t fita_apaga_em(int min)
+{
+    if (min < 0 || min > TEMPO_MAX_MIN) return ESP_ERR_INVALID_ARG;
+    if (min > 0 && !fita_ligada()) return ESP_ERR_INVALID_STATE;
+    s_apaga_s = min ? (uint32_t)(esp_timer_get_time() / 1000000) + min * 60 : 0;
+    ESP_LOGI(TAG, "temporizador: %d min", min);
+    return ESP_OK;
+}
+
+uint32_t fita_apaga_falta(void)
+{
+    const uint32_t fim = s_apaga_s, agora = (uint32_t)(esp_timer_get_time() / 1000000);
+    return fim > agora ? fim - agora : 0;
 }
 
 void fita_liga(bool ligada)

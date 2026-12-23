@@ -41,5 +41,8 @@
 #define AP_MINUTOS     5              // apos o arranque ou apos configurar a rede
 #define AP_SEM_WIFI_S  120            // Wi-Fi perdido ha tanto tempo: o AP volta
 
+// Onde a garrafa procura versoes novas: Release vX.Y.Z com o ficheiro fita_c6_X.Y.Z.bin
+#define REPOSITORIO    "https://github.com/jomasaco1/garrafa-magica"
+
 // Depois de um OTA, se ninguem abrir a pagina neste tempo, volta ao anterior
 #define SEG_CONFIRMAR  300

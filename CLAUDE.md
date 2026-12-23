@@ -20,3 +20,4 @@ Responder em português europeu. Ler primeiro `README.md`; consumos em `docs/HAR
 - A rede escolhida na app ou na página é testada antes de ser guardada.
 - A fita arranca sempre em branco (só o LED W) a 30%. Não guardar o último efeito: com um carregador fraco, a garrafa prendia em cada arranque.
 - O nome do projeto e do `.bin` continua `fita_c6`.
+- Atualização pela internet: a Release tem de ter a etiqueta `vX.Y.Z` e o ficheiro `fita_c6_X.Y.Z.bin`. Só a pedido da pessoa.

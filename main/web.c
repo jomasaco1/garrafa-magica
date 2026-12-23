@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ap.h"
+#include "atualiza.h"
 #include "config.h"
 #include "configura.h"
 #include "esp_app_desc.h"
@@ -82,7 +83,7 @@ static esp_err_t estado(httpd_req_t *req)
              "\"proxima_s\":%lu,\"ap\":%s,\"ap_clientes\":%d,\"ap_s\":%lu,"
              "\"teste\":%d,\"nome\":\"%s\",\"brilho\":%d,\"cor\":[%d,%d,%d,%d],"
              "\"ma\":%lu,\"ma_fita\":%lu,\"ma_placa\":%d,"
-             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s}",
+             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s,\"apaga_s\":%lu}",
              (unsigned long)s_id, esp_app_get_description()->version,
              esp_ota_get_running_partition()->label,
              s_por_confirmar ? "false" : "true", motivo_arranque(),
@@ -94,7 +95,7 @@ static esp_err_t estado(httpd_req_t *req)
              fita_teste_atual(), fita_nome_teste(), fita_brilho_atual(), c[0], c[1], c[2], c[3],
              (unsigned long)(fita_ma() + PLACA_MA), (unsigned long)fita_ma(), PLACA_MA,
              (unsigned long)fita_fonte_ma(), (unsigned long)fita_num_leds(),
-             (long)fita_limite_ma(), fita_cortando() ? "true" : "false");
+             (long)fita_limite_ma(), fita_cortando() ? "true" : "false", (unsigned long)fita_apaga_falta());
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_sendstr(req, j);
@@ -118,6 +119,18 @@ static esp_err_t liga(httpd_req_t *req)
     if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK &&
         httpd_query_key_value(q, "v", v, sizeof(v)) == ESP_OK) fita_liga(atoi(v) != 0);
     return estado(req);
+}
+
+// POST /temporizador?min=30   (apaga daqui a 30 minutos; 0 cancela)
+static esp_err_t temporizador(httpd_req_t *req)
+{
+    char q[16], v[6];
+    esp_err_t e = ESP_ERR_INVALID_ARG;
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK &&
+        httpd_query_key_value(q, "min", v, sizeof(v)) == ESP_OK && v[0] >= '0' && v[0] <= '9') e = fita_apaga_em(atoi(v));
+    if (e == ESP_OK) return estado(req);
+    httpd_resp_set_status(req, e == ESP_ERR_INVALID_STATE ? "409 Conflict" : "400 Bad Request");
+    return httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "A luz está apagada." : "Os minutos vão de 0 a 480.");
 }
 
 // POST /config?fonte=3000&leds=141   (fonte em mA a 5 V; ambos opcionais)
@@ -323,10 +336,36 @@ static esp_err_t ota_falha(httpd_req_t *req, const char *msg, esp_err_t e)
     return ESP_FAIL;   // fecha a ligacao; o firmware atual fica como estava
 }
 
+// GET /atualiza: como vai. POST /atualiza/procura e POST /atualiza/instala: comecam.
+static esp_err_t atualiza(httpd_req_t *req)
+{
+    char t[256];
+    atualiza_json(t, sizeof(t));
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_sendstr(req, t);
+}
+
+static esp_err_t atualiza_pede(httpd_req_t *req)
+{
+    confirma();                            // com um firmware por confirmar nao se pode gravar outro
+    const esp_err_t e = strstr(req->uri, "instala") ? atualiza_instala() : atualiza_procura();
+    if (e == ESP_ERR_INVALID_STATE) {
+        httpd_resp_set_status(req, "409 Conflict");
+        return httpd_resp_sendstr(req, "Agora não: já está a trabalhar, ou falta procurar primeiro.");
+    }
+    return atualiza(req);
+}
+
 // POST /ota   corpo = o ficheiro .bin tal e qual
 static esp_err_t ota(httpd_req_t *req)
 {
     static char buf[4096];
+    if (atualiza_ocupada()) {
+        httpd_resp_set_status(req, "409 Conflict");
+        httpd_resp_sendstr(req, "Já há uma atualização a correr.");
+        return ESP_FAIL;
+    }
     confirma();
     const esp_partition_t *p = esp_ota_get_next_update_partition(NULL);
     fita_pausa(true);
@@ -386,7 +425,7 @@ void web_inicia(void)
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.stack_size = 8192;
     cfg.lru_purge_enable = true;
-    cfg.max_uri_handlers = 20;
+    cfg.max_uri_handlers = 24;
     ESP_ERROR_CHECK(httpd_start(&s, &cfg));
 
     const httpd_uri_t rotas[] = {
@@ -394,6 +433,7 @@ void web_inicia(void)
         { .uri = "/estado", .method = HTTP_GET,  .handler = estado },
         { .uri = "/teste",  .method = HTTP_POST, .handler = teste },
         { .uri = "/liga",   .method = HTTP_POST, .handler = liga },
+        { .uri = "/temporizador", .method = HTTP_POST, .handler = temporizador },
         { .uri = "/config", .method = HTTP_POST, .handler = config },
         { .uri = "/cor",    .method = HTTP_POST, .handler = cor },
         { .uri = "/wifi",   .method = HTTP_POST, .handler = wifi },
@@ -405,6 +445,9 @@ void web_inicia(void)
         { .uri = "/ap/ligar", .method = HTTP_POST, .handler = ap_ligar },
         { .uri = "/qr",     .method = HTTP_GET,  .handler = qr },
         { .uri = "/repor",  .method = HTTP_POST, .handler = repor },
+        { .uri = "/atualiza", .method = HTTP_GET, .handler = atualiza },
+        { .uri = "/atualiza/procura", .method = HTTP_POST, .handler = atualiza_pede },
+        { .uri = "/atualiza/instala", .method = HTTP_POST, .handler = atualiza_pede },
         { .uri = "/ota",    .method = HTTP_POST, .handler = ota },
     };
     for (size_t i = 0; i < sizeof(rotas) / sizeof(rotas[0]); i++)

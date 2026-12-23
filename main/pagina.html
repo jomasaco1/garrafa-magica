@@ -26,8 +26,12 @@ button:disabled{opacity:.5}
 #cores button,#cores label{aspect-ratio:1;width:100%;padding:0;margin:0;border-radius:50%;border:2px solid var(--linha);position:relative;overflow:hidden;cursor:pointer}
 #cores label{background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
 #cores input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#efeitos,#t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#efeitos button,#t button{margin:0}
+#efeitos,#t,#tempos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#efeitos button,#t button,#tempos button{margin:0}
+#tempos{grid-template-columns:repeat(4,1fr)}
+#tempos button{padding:12px 4px}
+#tempos[hidden]{display:none}
+#sm{color:var(--fraco);margin:0 0 10px}
 button.on{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
 input[type=range]{width:100%;height:36px;accent-color:var(--marca);margin:0}
 #abre{display:block;width:100%;margin-top:30px}
@@ -78,6 +82,12 @@ label.c{display:block;color:var(--fraco);margin:4px 0}
 <input id="b" type="range" min="1" max="100">
 <h2>Efeito</h2>
 <div id="efeitos"></div>
+<div id="sono" hidden>
+<h2>Apagar daqui a</h2>
+<p id="sm" role="status" hidden></p>
+<div id="tempos"></div>
+<button id="sc" hidden>Cancelar</button>
+</div>
 
 <button id="abre">Definições</button>
 </main>
@@ -138,6 +148,10 @@ label.c{display:block;color:var(--fraco);margin:4px 0}
 <details name="d">
 <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Atualizar<small id="ca"></small></span></summary>
 <div class="corpo">
+<button id="up">Procurar atualização</button>
+<button id="ui" hidden></button>
+<p id="um" role="status"></p>
+<p>Ou envia um ficheiro .bin:</p>
 <input id="f" type="file" accept=".bin" aria-label="Ficheiro de atualização">
 <button id="o">Enviar atualização</button>
 <p id="m" role="status"></p>
@@ -175,6 +189,8 @@ cores.forEach(c=>{const b=botao("cores","",()=>faz(`/cor?r=${c[1]}&g=${c[2]}&b=$
 {const l=document.createElement("label"),i=document.createElement("input");i.type="color";i.value="#ff9900";l.title="Outra cor";i.setAttribute("aria-label","Outra cor");
 i.onchange=()=>{const v=[1,3,5].map(k=>parseInt(i.value.substr(k,2),16)),w=Math.min(...v);faz(`/cor?r=${v[0]-w}&g=${v[1]-w}&b=${v[2]-w}&w=${w}`)};l.append(i);$("cores").append(l)}
 efeitos.forEach((n,i)=>botao("efeitos",n,()=>faz("/teste?n="+(8+i))));
+[[15,"15 min"],[30,"30 min"],[60,"1 hora"],[120,"2 horas"]].forEach(([m,n])=>botao("tempos",n,()=>faz("/temporizador?min="+m)));
+$("sc").onclick=()=>faz("/temporizador?min=0");
 testes.forEach((n,i)=>botao("t",n,()=>faz("/teste?n="+i)));
 const tempo=s=>s>=5400?Math.round(s/3600)+" h":s>=90?Math.round(s/60)+" min":s+" s";
 const voz={ligada:"ligada",sem_ligacao:"sem ligação ao serviço",por_associar:"por associar na app ESP RainMaker",indisponivel:"indisponível"};
@@ -194,6 +210,8 @@ function mostra(e){
   document.body.className=on?"":"apagada";
   document.documentElement.style.setProperty("--luz",luz(e));
   $("h").textContent=on?`${e.nome}, brilho ${e.brilho}%`:"Apagada. Toca na garrafa para acender.";
+  $("sono").hidden=!on;$("sc").hidden=$("sm").hidden=!e.apaga_s;$("tempos").hidden=!!e.apaga_s;
+  $("sm").textContent=e.apaga_s>60?`A luz apaga-se daqui a ${tempo(e.apaga_s)}.`:"A luz está a baixar e vai apagar-se.";
   [...$("efeitos").children].forEach((b,i)=>b.className=i+8==e.teste?"on":"");
   [...$("t").children].forEach((b,i)=>b.className=i==e.teste?"on":"");
   if(document.activeElement!=$("b")){$("b").value=e.brilho;$("bv").textContent=e.brilho+"%";enche(e.brilho)}
@@ -267,6 +285,36 @@ $("o").onclick=()=>{
   x.onerror=()=>$("m").textContent="Ligação perdida. Confirma a versão no estado.";
   x.onloadend=()=>{ocupado=false;$("o").disabled=false};
   x.open("POST","/ota");x.send(f);
+};
+// Atualizar pela internet: a garrafa vai buscar a versao ao GitHub
+const pedeAt=async(u,m)=>{const r=await fetch(u,{method:m||"GET"});if(!r.ok)throw Error(await r.text());return r.json()};
+$("up").onclick=async()=>{
+  $("up").disabled=true;$("ui").hidden=true;$("um").textContent="A procurar...";
+  try{
+    let d=await pedeAt("/atualiza/procura","POST");
+    for(let i=0;i<40&&d.estado=="a_procurar";i++){await espera(1000);d=await pedeAt("/atualiza")}
+    if(d.estado=="nova"){$("ui").textContent="Instalar a versão "+d.nova;$("ui").dataset.v=d.nova;$("ui").hidden=false;
+      $("um").textContent="Há uma versão nova. A luz apaga-se enquanto instala. Não desligues a garrafa e deixa esta página aberta."}
+    else $("um").textContent=d.estado=="atual"?"Já tens a versão mais recente.":d.erro||"Demorou demais. Tenta outra vez.";
+  }catch(x){$("um").textContent="Sem resposta da garrafa. Tenta outra vez."}
+  $("up").disabled=false;
+};
+$("ui").onclick=async()=>{
+  const v=$("ui").dataset.v;let d={},faltas=0;
+  ocupado=true;$("up").disabled=$("ui").disabled=$("o").disabled=true;$("um").textContent="A instalar...";
+  try{d=await pedeAt("/atualiza/instala","POST")}catch(x){d={estado:"falhou",erro:"A garrafa não aceitou o pedido. Procura outra vez."}}
+  while(d.estado=="a_instalar"&&faltas<10){
+    await espera(1000);
+    try{d=await pedeAt("/atualiza");faltas=0;$("um").textContent=`A instalar: ${d.pct}%`}catch(x){faltas++}
+  }
+  if(d.estado=="falhou")$("um").textContent=d.erro;
+  else{
+    $("um").textContent="A reiniciar...";let e=null;
+    for(let i=0;i<60&&!(e&&e.versao==v);i++){await espera(2000);try{e=await(await fetch("/estado",{signal:AbortSignal.timeout(3000)})).json()}catch(x){}}
+    $("um").textContent=e&&e.versao==v?`Pronto: a garrafa está na versão ${v}.`:"Não consegui confirmar. Recarrega a página e vê a versão.";
+    if(e&&e.versao==v)setTimeout(()=>location.reload(),3000);
+  }
+  $("ui").hidden=true;ocupado=false;$("up").disabled=$("ui").disabled=$("o").disabled=false;
 };
 // Procurar redes: o resultado aparece 2 a 3 s depois
 const espera=ms=>new Promise(r=>setTimeout(r,ms));

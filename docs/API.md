@@ -14,6 +14,10 @@ Sem senha, na porta 80. Os pedidos que mudam alguma coisa são `POST`.
 | `POST /redes`, `GET /redes` | Procura redes; mostra o resultado |
 | `GET /ap`, `POST /ap` | Lê ou muda o nome e a senha da rede da garrafa. Corpo como em `/wifi` |
 | `POST /ap/ligar` | Liga a rede da garrafa, ou prolonga, 5 minutos |
+| `POST /temporizador?min=30` | Apaga daqui a esses minutos (0 a 480). 0 cancela. O que falta vem em `apaga_s`, em `/estado` |
+| `POST /atualiza/procura` | Pergunta ao GitHub qual é a versão mais recente |
+| `POST /atualiza/instala` | Instala a versão encontrada e reinicia |
+| `GET /atualiza` | Estado da procura ou da instalação, em percentagem |
 | `GET /qr` | Texto do código QR desta placa. Não o publicar |
 | `POST /repor?id=N` | Esquece o Wi-Fi e reinicia, pronta para configurar com o QR. `N` é o `id` de `/estado`, que muda em cada arranque |
 | `POST /ota` | Atualiza. Corpo: o ficheiro `.bin` |

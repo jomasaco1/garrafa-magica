@@ -15,6 +15,9 @@ int  fita_num_efeitos(void);
 const char *fita_nome_efeito(int i);
 void fita_efeito(int i);         // tambem liga
 int  fita_efeito_atual(void);    // o que esta (ou estava, se desligada); -1 = teste tecnico
+// Temporizador: apaga daqui a "min" minutos (0 cancela). Falha se a luz estiver apagada.
+esp_err_t fita_apaga_em(int min);
+uint32_t fita_apaga_falta(void); // segundos que faltam, 0 = sem temporizador
 void fita_brilho(int pct);       // 1..100
 int  fita_brilho_atual(void);
 void fita_cor(uint8_t r, uint8_t g, uint8_t b, uint8_t w);   // cor fixa (teste 8)
