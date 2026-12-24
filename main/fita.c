@@ -1,3 +1,4 @@
+#include "festa.h"
 #include "fita.h"
 #include "temporiza.h"
 #include "config.h"
@@ -161,7 +162,8 @@ static void desenha(void)
         parte = tempo_parte(fim * 1000LL - agora / 1000);
         if (parte == 0) { ESP_LOGI(TAG, "temporizador: apaga"); fita_teste(0); }
     }
-    const int novo = s_teste;
+    const bool festa = festa_ativa();          // manda em tudo, mesmo apagada
+    const int novo = festa ? -1 : s_teste;
     uint8_t c[4];
     fita_cor_valores(c);
 
@@ -174,7 +176,7 @@ static void desenha(void)
     }
     memcpy(cor, c, sizeof(c));
 
-    EFEITOS[novo].fn();
+    if (festa) cena(efeito_festa); else EFEITOS[novo].fn();
     const int64_t ms = (agora - inicio) / 1000;
     if (ms < MS_TRANSICAO) {
         const int32_t a = (int32_t)(ms * 256 / MS_TRANSICAO);
@@ -186,7 +188,7 @@ static void desenha(void)
 
     // O brilho tambem desliza: 0 a 100% em MS_TRANSICAO
     // Apagada vale 0, para nao dar um clarao ao apagar pelo temporizador
-    const uint32_t alvo = novo ? (uint32_t)s_brilho * parte : 0, passo = 100 * 256 * MS_QUADRO / MS_TRANSICAO;
+    const uint32_t alvo = festa ? 100 * 256 : novo ? (uint32_t)s_brilho * parte : 0, passo = 100 * 256 * MS_QUADRO / MS_TRANSICAO;
     if (tecnico || (alvo > s_brilho_q ? alvo - s_brilho_q : s_brilho_q - alvo) <= passo) s_brilho_q = alvo;
     else s_brilho_q += alvo > s_brilho_q ? passo : -passo;
 }

@@ -15,6 +15,7 @@
 #include "esp_random.h"
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "festa.h"
 #include "fita.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -70,7 +71,7 @@ static esp_err_t pagina(httpd_req_t *req)
 static esp_err_t estado(httpd_req_t *req)
 {
     confirma();
-    char j[1000];
+    char j[1100];
     uint8_t c[4];
     rede_info_t r;
     fita_cor_valores(c);
@@ -83,7 +84,7 @@ static esp_err_t estado(httpd_req_t *req)
              "\"proxima_s\":%lu,\"ap\":%s,\"ap_clientes\":%d,\"ap_s\":%lu,"
              "\"teste\":%d,\"nome\":\"%s\",\"brilho\":%d,\"cor\":[%d,%d,%d,%d],"
              "\"ma\":%lu,\"ma_fita\":%lu,\"ma_placa\":%d,"
-             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s,\"apaga_s\":%lu}",
+             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s,\"apaga_s\":%lu,\"festa\":\"%s\"}",
              (unsigned long)s_id, esp_app_get_description()->version,
              esp_ota_get_running_partition()->label,
              s_por_confirmar ? "false" : "true", motivo_arranque(),
@@ -95,7 +96,7 @@ static esp_err_t estado(httpd_req_t *req)
              fita_teste_atual(), fita_nome_teste(), fita_brilho_atual(), c[0], c[1], c[2], c[3],
              (unsigned long)(fita_ma() + PLACA_MA), (unsigned long)fita_ma(), PLACA_MA,
              (unsigned long)fita_fonte_ma(), (unsigned long)fita_num_leds(),
-             (long)fita_limite_ma(), fita_cortando() ? "true" : "false", (unsigned long)fita_apaga_falta());
+             (long)fita_limite_ma(), fita_cortando() ? "true" : "false", (unsigned long)fita_apaga_falta(), festa_nome());
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_sendstr(req, j);
@@ -131,6 +132,39 @@ static esp_err_t temporizador(httpd_req_t *req)
     if (e == ESP_OK) return estado(req);
     httpd_resp_set_status(req, e == ESP_ERR_INVALID_STATE ? "409 Conflict" : "400 Bad Request");
     return httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "A luz está apagada." : "Os minutos vão de 0 a 480.");
+}
+
+// POST /festa?dia=1&mes=1&de=8&ate=24, corpo: o nome. Grava-se uma unica vez.
+// POST /festa/ensaio mostra-a durante um minuto.
+static esp_err_t festa(httpd_req_t *req)
+{
+    esp_err_t e = ESP_ERR_INVALID_ARG;
+    if (strstr(req->uri, "/ensaio")) e = festa_ensaio();
+    else {
+        char q[48];
+        festa_t f = { 0 };
+        if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK && req->content_len > 0 && req->content_len <= 32) {
+            int v[4] = { 0, 0, 8, 24 };
+            const char *K[4] = { "dia", "mes", "de", "ate" };
+            char n[4];
+            for (int i = 0; i < 4; i++)
+                if (httpd_query_key_value(q, K[i], n, sizeof(n)) == ESP_OK) v[i] = atoi(n);
+            size_t li = 0;
+            while (li < req->content_len) {
+                const int k = httpd_req_recv(req, f.nome + li, req->content_len - li);
+                if (k <= 0) return ESP_FAIL;
+                li += k;
+            }
+            bool bons = true;
+            for (int i = 0; i < 4; i++) if (v[i] < 0 || v[i] > 31) bons = false;
+            f.dia = v[0]; f.mes = v[1]; f.de = v[2]; f.ate = v[3];
+            if (bons) e = festa_grava(&f);
+        }
+    }
+    if (e == ESP_OK) return httpd_resp_sendstr(req, "Feito.");
+    httpd_resp_set_status(req, e == ESP_ERR_INVALID_STATE ? "409 Conflict" : e == ESP_ERR_INVALID_ARG ? "400 Bad Request" : "500 Internal Server Error");
+    return httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "Já está marcado e não se muda, ou ainda não há dia marcado." :
+                                   e == ESP_ERR_INVALID_ARG ? "Data, horas ou nome inválidos." : "Não ficou gravado.");
 }
 
 // POST /config?fonte=3000&leds=141   (fonte em mA a 5 V; ambos opcionais)
@@ -425,7 +459,7 @@ void web_inicia(void)
     httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
     cfg.stack_size = 8192;
     cfg.lru_purge_enable = true;
-    cfg.max_uri_handlers = 24;
+    cfg.max_uri_handlers = 28;
     ESP_ERROR_CHECK(httpd_start(&s, &cfg));
 
     const httpd_uri_t rotas[] = {
@@ -434,6 +468,8 @@ void web_inicia(void)
         { .uri = "/teste",  .method = HTTP_POST, .handler = teste },
         { .uri = "/liga",   .method = HTTP_POST, .handler = liga },
         { .uri = "/temporizador", .method = HTTP_POST, .handler = temporizador },
+        { .uri = "/festa",  .method = HTTP_POST, .handler = festa },
+        { .uri = "/festa/ensaio", .method = HTTP_POST, .handler = festa },
         { .uri = "/config", .method = HTTP_POST, .handler = config },
         { .uri = "/cor",    .method = HTTP_POST, .handler = cor },
         { .uri = "/wifi",   .method = HTTP_POST, .handler = wifi },

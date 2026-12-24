@@ -146,3 +146,37 @@ void efeito_whisky(const cena_t *c)
         }
     }
 }
+
+// ---- Festa: flashes de cor ao acaso, com escuro total entre eles. Umas vezes a
+// fita toda numa cor, outras em 2 a 5 partes, cada uma na sua ----
+// Um ciclo nunca dura menos de 400 ms: ate 3 flashes por segundo, o limite aceite
+// para nao provocar crises de epilepsia fotossensivel. Nao acelerar.
+void efeito_festa(const cena_t *c)
+{
+    enum { PARTES = 5, SOBE = 50, DESCE = 75 };
+    static uint32_t t0, aceso, total, partes, fim[PARTES];      // fim: primeiro LED fora da parte
+    static uint8_t cor[PARTES][4];
+    static int matiz;
+
+    uint32_t d = c->t - t0;
+    if (d >= total) {                                           // flash novo
+        t0 = c->t; d = 0;
+        aceso = 180 + acaso() % 150;
+        total = aceso + 220 + acaso() % 200;
+        partes = acaso() % 5 < 2 ? 1 : 2 + acaso() % (PARTES - 1);
+        uint32_t soma = 0;
+        for (uint32_t k = 0; k < partes; k++) {
+            fim[k] = soma += 2 + acaso() % 4;                   // larguras desiguais
+            matiz = (matiz + 70 + (int)(acaso() % 221)) % 360;  // bem diferente da anterior
+            cor_de_hs(matiz, 100, cor[k]);
+            const uint32_t s = cor[k][0] + cor[k][1] + cor[k][2] + cor[k][3];
+            if (s > 255) for (int j = 0; j < 4; j++) cor[k][j] = (uint8_t)(cor[k][j] * 255u / s);   // consumo igual em todas
+        }
+        for (uint32_t k = 0; k < partes; k++) fim[k] = fim[k] * c->n / soma;
+    }
+    const uint32_t luz = d < SOBE ? (d + 25) * 255 / (SOBE + 25) : d < aceso - DESCE ? 255 : d < aceso ? (aceso - d) * 255 / DESCE : 0;
+    for (uint32_t i = 0, k = 0; i < c->n; i++) {
+        while (k + 1 < partes && i >= fim[k]) k++;
+        poe(c->q[i], cor[k], luz);
+    }
+}

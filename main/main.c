@@ -1,6 +1,7 @@
 #include "esp_app_desc.h"
 #include "esp_check.h"
 #include "esp_log.h"
+#include "festa.h"
 #include "fita.h"
 #include "nvs_flash.h"
 #include "portal.h"
@@ -21,6 +22,7 @@ void app_main(void)
 
     fita_inicia();   // branco a 30%, sempre
     rede_inicia();
+    festa_inicia();  // depois da rede (usa o TCP/IP)
     voz_inicia();    // tem de vir antes de a rede comecar a ligar
     rede_arranca();
     web_inicia();

@@ -16,3 +16,5 @@ void efeito_respiracao(const cena_t *c);
 void efeito_arco_iris(const cena_t *c);
 void efeito_cintilacao(const cena_t *c);
 void efeito_whisky(const cena_t *c);
+// So no dia de festa (festa.c). Fica fora da tabela EFEITOS: nao se escolhe nem se apaga.
+void efeito_festa(const cena_t *c);

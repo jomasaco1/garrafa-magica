@@ -33,6 +33,9 @@
 // limite_ma (so a fita) = fonte_ma * 90 / 100 - RESERVA_PLACA_MA, e nunca acima de TETO_MA
 #define TETO_MA         5000
 
+// Hora local, so para saber o dia (festa.c). Belgica; Portugal seria "WET0WEST,M3.5.0/1,M10.5.0"
+#define FUSO           "CET-1CEST,M3.5.0,M10.5.0/3"
+
 // ---- Rede ----
 #define NOME_PECA      "Garrafa Mágica"      // nome inicial na app; muda-se la
 #define NOME_REDE      "garrafa-magica"      // http://garrafa-magica.local

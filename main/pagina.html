@@ -59,7 +59,11 @@ details[open] summary::after{transform:rotate(225deg);margin-top:5px}
 #qr{display:block;width:100%;max-width:300px;margin:0 auto 12px;border-radius:8px}
 pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:0}
 label.c{display:block;color:var(--fraco);margin:4px 0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.festa #ini>:not(h1):not(#g):not(#h):not(#abre),body.festa #t{display:none}
+body.festa #ini h1{font-size:38px;color:var(--marca)}
+body.festa #g{animation:festa 5s linear infinite;cursor:default}
+@keyframes festa{to{filter:hue-rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="apagada">
@@ -206,10 +210,11 @@ const luz=e=>{
 const enche=b=>{const s=document.documentElement.style;s.setProperty("--nivel",216-(b-1)*150/99+"px");s.setProperty("--forca",.35+.65*b/100)};
 function mostra(e){
   ult=e;
-  const on=e.teste!=0;
-  document.body.className=on?"":"apagada";
+  const on=e.teste!=0||!!e.festa;
+  document.body.className=e.festa?"festa":on?"":"apagada";
+  $("ini").querySelector("h1").textContent=e.festa?"Parabéns "+e.festa:"Garrafa Mágica";
   document.documentElement.style.setProperty("--luz",luz(e));
-  $("h").textContent=on?`${e.nome}, brilho ${e.brilho}%`:"Apagada. Toca na garrafa para acender.";
+  $("h").textContent=e.festa?"Feliz aniversário!":on?`${e.nome}, brilho ${e.brilho}%`:"Apagada. Toca na garrafa para acender.";
   $("sono").hidden=!on;$("sc").hidden=$("sm").hidden=!e.apaga_s;$("tempos").hidden=!!e.apaga_s;
   $("sm").textContent=e.apaga_s>60?`A luz apaga-se daqui a ${tempo(e.apaga_s)}.`:"A luz está a baixar e vai apagar-se.";
   [...$("efeitos").children].forEach((b,i)=>b.className=i+8==e.teste?"on":"");
@@ -234,7 +239,7 @@ function mostra(e){
   }
 }
 async function le(){if(ocupado||document.hidden)return;try{mostra(await(await fetch("/estado")).json())}catch(x){$("h").textContent="Sem ligação à garrafa. A tentar..."}}
-$("g").onclick=()=>faz("/liga?v="+(ult&&ult.teste!=0?0:1));
+$("g").onclick=()=>ult&&ult.festa||faz("/liga?v="+(ult&&ult.teste!=0?0:1));
 $("b").oninput=()=>{$("bv").textContent=$("b").value+"%";enche(+$("b").value)};
 $("b").onchange=()=>{faz("/teste?b="+$("b").value);$("b").blur()};
 $("cfg").onclick=async()=>{

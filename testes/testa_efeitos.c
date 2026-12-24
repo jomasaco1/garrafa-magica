@@ -34,6 +34,39 @@ int main(void)
         assert(max > 40);
         assert(salto <= (e == 0 ? 90 : 26));                    // so a chama pode ser brusca
     }
+    // Festa: nao pode ser retirada. Flashes com escuro total entre eles, nunca mais de
+    // 3 por segundo (epilepsia), numa cor ou em partes, e gasta pouco
+    for (int k = 0; k < 4; k++) {
+        const uint32_t n = (uint32_t[]){ 1, 51, 141, 300 }[k];
+        static uint8_t q[MAX_LEDS + 1][4], visto[MAX_LEDS];
+        memset(q, 0xAA, sizeof q); memset(visto, 0, sizeof visto);
+        uint32_t max = 0, flashes = 0, inteiros = 0, em_partes = 0, mais_partes = 0, perto = 99999, ini[4] = { 0 };
+        double media = 0; int escuro = 1, escuro_max = 0;
+        for (uint32_t f = 0; f < 24000; f++) {                 // 10 minutos
+            efeito_festa(&(cena_t){ q, n, (k == 3 ? 4294900000u : 1000) + f * 25, cor });
+            for (int c = 0; c < 4; c++) assert(q[n][c] == 0xAA);
+            uint32_t ma = 0, luz = 0, partes = 1;
+            for (uint32_t i = 0; i < n; i++) {
+                ma += q[i][0] * 78 + q[i][1] * 79 + q[i][2] * 78 + q[i][3] * 161;
+                const uint32_t s = q[i][0] + q[i][1] + q[i][2] + q[i][3]; luz += s; if (s > 200) visto[i] = 1;
+                if (i && memcmp(q[i], q[i - 1], 4)) partes++;
+            }
+            ma /= 2550; media += ma; if (ma > max) max = ma;
+            if (luz && escuro) {                               // comeca um flash
+                if (flashes >= 3 && f - ini[flashes % 3] < perto) perto = f - ini[flashes % 3];
+                ini[flashes++ % 3] = f;
+                if (partes == 1) inteiros++; else em_partes++;
+                if (partes > mais_partes) mais_partes = partes;
+            }
+            escuro = luz ? 0 : escuro + 1; if (escuro > escuro_max) escuro_max = escuro;
+        }
+        uint32_t v = 0; for (uint32_t i = 0; i < n; i++) v += visto[i];
+        printf("festa n=%-3u media %3.0f mA, maximo %3u mA, %u flashes (%u inteiros, %u em ate %u partes), 4 seguidos em %u ms no minimo, escuro ate %d ms\n",
+               n, media / 24000, max, flashes, inteiros, em_partes, mais_partes, perto * 25, escuro_max * 25);
+        assert(v == n && flashes > 800 && perto * 25 >= 1000 && escuro_max * 25 < 600);
+        if (n >= 51) assert(inteiros > 200 && em_partes > 200 && mais_partes == 5);
+        if (n == 51) assert(max < 450);
+    }
     // Vela: base (ultimo LED) sempre acesa, ponta fraca em media, e tremor que se nota
     enum { L = 51, Q = 4000 };
     static uint8_t q[L][4];
