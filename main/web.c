@@ -71,7 +71,7 @@ static esp_err_t pagina(httpd_req_t *req)
 static esp_err_t estado(httpd_req_t *req)
 {
     confirma();
-    char j[1100];
+    char j[1200];
     uint8_t c[4];
     rede_info_t r;
     fita_cor_valores(c);
@@ -84,7 +84,7 @@ static esp_err_t estado(httpd_req_t *req)
              "\"proxima_s\":%lu,\"ap\":%s,\"ap_clientes\":%d,\"ap_s\":%lu,"
              "\"teste\":%d,\"nome\":\"%s\",\"brilho\":%d,\"cor\":[%d,%d,%d,%d],"
              "\"ma\":%lu,\"ma_fita\":%lu,\"ma_placa\":%d,"
-             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s,\"apaga_s\":%lu,\"festa\":\"%s\"}",
+             "\"fonte_ma\":%lu,\"num_leds\":%lu,\"limite_ma\":%ld,\"cortando\":%s,\"apaga_s\":%lu,\"agora\":%lld,\"hora\":\"%s\",\"festa\":\"%s\"}",
              (unsigned long)s_id, esp_app_get_description()->version,
              esp_ota_get_running_partition()->label,
              s_por_confirmar ? "false" : "true", motivo_arranque(),
@@ -96,7 +96,8 @@ static esp_err_t estado(httpd_req_t *req)
              fita_teste_atual(), fita_nome_teste(), fita_brilho_atual(), c[0], c[1], c[2], c[3],
              (unsigned long)(fita_ma() + PLACA_MA), (unsigned long)fita_ma(), PLACA_MA,
              (unsigned long)fita_fonte_ma(), (unsigned long)fita_num_leds(),
-             (long)fita_limite_ma(), fita_cortando() ? "true" : "false", (unsigned long)fita_apaga_falta(), festa_nome());
+             (long)fita_limite_ma(), fita_cortando() ? "true" : "false", (unsigned long)fita_apaga_falta(),
+             (long long)time(NULL), hora_estado(), festa_nome());
     httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_sendstr(req, j);
@@ -132,6 +133,18 @@ static esp_err_t temporizador(httpd_req_t *req)
     if (e == ESP_OK) return estado(req);
     httpd_resp_set_status(req, e == ESP_ERR_INVALID_STATE ? "409 Conflict" : "400 Bad Request");
     return httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "A luz está apagada." : "Os minutos vão de 0 a 480.");
+}
+
+// POST /hora?t=1800000000   (a pagina manda a hora do telemovel; so conta se a internet nao a deu)
+static esp_err_t hora(httpd_req_t *req)
+{
+    char q[24], v[14];
+    esp_err_t e = ESP_ERR_INVALID_ARG;
+    if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK &&
+        httpd_query_key_value(q, "t", v, sizeof(v)) == ESP_OK) e = hora_acerta(v);
+    if (e == ESP_OK) return estado(req);
+    httpd_resp_set_status(req, e == ESP_ERR_INVALID_STATE ? "409 Conflict" : "400 Bad Request");
+    return httpd_resp_sendstr(req, e == ESP_ERR_INVALID_STATE ? "A hora já está certa pela internet." : "Hora inválida.");
 }
 
 // POST /festa?dia=1&mes=1&de=8&ate=24, corpo: o nome. Grava-se uma unica vez.
@@ -468,6 +481,7 @@ void web_inicia(void)
         { .uri = "/teste",  .method = HTTP_POST, .handler = teste },
         { .uri = "/liga",   .method = HTTP_POST, .handler = liga },
         { .uri = "/temporizador", .method = HTTP_POST, .handler = temporizador },
+        { .uri = "/hora",   .method = HTTP_POST, .handler = hora },
         { .uri = "/festa",  .method = HTTP_POST, .handler = festa },
         { .uri = "/festa/ensaio", .method = HTTP_POST, .handler = festa },
         { .uri = "/config", .method = HTTP_POST, .handler = config },

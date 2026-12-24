@@ -8,7 +8,7 @@ Google Home ou pelo botão da placa.
 
 - Efeitos: Vela, Whisky, Arco-íris, Respiração e Cintilação, mais qualquer cor fixa
 - Funciona sem internet, pela rede Wi-Fi da própria garrafa
-- Quando tem internet, acerta a hora por um servidor público (`pool.ntp.org`)
+- Acerta a hora pela internet (`pool.ntp.org`) ou, sem ela, pelo telemóvel que abrir a página
 - Atualiza-se pela página, sem cabo, e volta sozinha à versão anterior se a nova falhar
 - Limita a corrente da fita conforme o carregador indicado
 
@@ -154,6 +154,7 @@ O comando de voz é criado sozinho, até 8 efeitos.
 | `main/sinal.c` | Luz da placa, com o estado da configuração |
 | `main/atualiza.c` | Atualização pela internet, a partir das Releases |
 | `main/festa.c` | Hora pela internet e dia marcado |
+| `main/hora.h` | Regras para aceitar a hora do telemóvel |
 | `main/config.h` | Pinos, consumos, nomes e tempos |
 | `ferramentas/gera_qr.py` | Gera o QR de uma placa nova |
 

@@ -208,8 +208,12 @@ const luz=e=>{
   return`rgb(${[[r,255],[g,225],[b,170]].map(([c,q])=>Math.min(255,Math.round((c+w*q/255)*255/m))).join()})`};
 // Brilho = nivel do liquido: 1% deixa um fundo, 100% chega ao gargalo
 const enche=b=>{const s=document.documentElement.style;s.setProperty("--nivel",216-(b-1)*150/99+"px");s.setProperty("--forca",.35+.65*b/100)};
+const hora=e=>e.hora=="por_acertar"?"por acertar":new Date(e.agora*1000).toLocaleString("pt-PT",{timeZone:"Europe/Brussels",dateStyle:"short",timeStyle:"short"})+({internet:" (internet)",telemovel:" (telemóvel)"}[e.hora]||"");
+// Sem internet a garrafa nao sabe a hora: da-se-lhe a do telemovel, uma vez por arranque
+let horaDe=0;
 function mostra(e){
   ult=e;
+  if(e.hora!="internet"&&horaDe!=e.id){horaDe=e.id;fetch("/hora?t="+Math.floor(Date.now()/1000),{method:"POST"}).then(le).catch(()=>horaDe=0)}
   const on=e.teste!=0||!!e.festa;
   document.body.className=e.festa?"festa":on?"":"apagada";
   $("ini").querySelector("h1").textContent=e.festa?"Parabéns "+e.festa:"Garrafa Mágica";
@@ -222,7 +226,7 @@ function mostra(e){
   if(document.activeElement!=$("b")){$("b").value=e.brilho;$("bv").textContent=e.brilho+"%";enche(e.brilho)}
   if(document.activeElement!=$("fa"))$("fa").value=(e.fonte_ma/1000).toFixed(1);
   if(document.activeElement!=$("nl"))$("nl").value=e.num_leds;
-  $("e").textContent=`Versão ${e.versao} (${e.particao})${e.confirmado?"":" por confirmar"}\nArranque: ${e.arranque}, há ${tempo(e.segundos)}\nRede de casa: ${rede(e)}\nVoz e app: ${voz[e.voz]||e.voz}\nRede da garrafa: ${ap(e)}\nConsumo estimado: ${e.ma} mA (placa ${e.ma_placa} + fita ${e.ma_fita})\nLimite da fita: ${e.limite_ma} mA${e.cortando?", a cortar":""}\nMemória livre: ${Math.round(e.ram_livre/1024)} KB (mínimo ${Math.round(e.ram_minima/1024)})`;
+  $("e").textContent=`Versão ${e.versao} (${e.particao})${e.confirmado?"":" por confirmar"}\nArranque: ${e.arranque}, há ${tempo(e.segundos)}\nHora: ${hora(e)}\nRede de casa: ${rede(e)}\nVoz e app: ${voz[e.voz]||e.voz}\nRede da garrafa: ${ap(e)}\nConsumo estimado: ${e.ma} mA (placa ${e.ma_placa} + fita ${e.ma_fita})\nLimite da fita: ${e.limite_ma} mA${e.cortando?", a cortar":""}\nMemória livre: ${Math.round(e.ram_livre/1024)} KB (mínimo ${Math.round(e.ram_minima/1024)})`;
   $("cr").textContent=e.wifi=="ligado"?"Ligada, "+e.ip:rede(e);
   {const a=ap(e);$("cx").textContent=a[0].toUpperCase()+a.slice(1)}
   $("al").hidden=e.ap&&e.wifi!="ligado";$("al").textContent=e.ap?"Manter mais 5 minutos":"Ligar durante 5 minutos";

@@ -1,13 +1,16 @@
 #include "festa.h"
 #include <stddef.h>
 #include <stdlib.h>
+#include <sys/time.h>
 #include "config.h"
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_netif_sntp.h"
 #include "esp_partition.h"
 #include "esp_rom_crc.h"
 #include "esp_sntp.h"
 #include "esp_timer.h"
+#include "hora.h"
 
 static const char *TAG = "festa";
 #define SETOR   4096
@@ -38,6 +41,28 @@ static bool le(festa_t *f)            // basta uma copia boa
     return false;
 }
 
+static volatile bool s_internet = false, s_telemovel = false;
+
+static void pela_internet(struct timeval *tv) { s_internet = true; ESP_LOGI(TAG, "hora certa pela internet"); }
+
+static int64_t minima(void) { return hora_minima(esp_app_get_description()->date); }
+
+const char *hora_estado(void)
+{
+    return s_internet ? "internet" : time(NULL) < minima() ? "por_acertar" : s_telemovel ? "telemovel" : "guardada";
+}
+
+esp_err_t hora_acerta(const char *t)
+{
+    if (s_internet) return ESP_ERR_INVALID_STATE;
+    const struct timeval tv = { .tv_sec = hora_do_telemovel(t, minima()) };
+    if (tv.tv_sec == 0) return ESP_ERR_INVALID_ARG;
+    settimeofday(&tv, NULL);
+    s_telemovel = true;
+    ESP_LOGI(TAG, "hora certa pelo telemovel");
+    return ESP_OK;
+}
+
 void festa_inicia(void)
 {
     setenv("TZ", FUSO, 1);
@@ -46,7 +71,8 @@ void festa_inicia(void)
     if (le(&f)) { s_festa = f; s_ha = true; }
     ESP_LOGI(TAG, "%s", s_ha ? "ha um dia marcado" : "sem dia marcado");
     if (!esp_sntp_enabled()) {
-        const esp_sntp_config_t c = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+        esp_sntp_config_t c = ESP_NETIF_SNTP_DEFAULT_CONFIG(SERVIDOR_HORA);
+        c.sync_cb = pela_internet;
         const esp_err_t e = esp_netif_sntp_init(&c);     // insiste sozinho ate haver rede
         if (e != ESP_OK) ESP_LOGW(TAG, "hora: %s", esp_err_to_name(e));
     }

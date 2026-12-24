@@ -40,5 +40,9 @@ void        festa_inicia(void);              // le a data e acerta a hora pela i
 esp_err_t   festa_grava(const festa_t *f);   // so uma vez; depois ESP_ERR_INVALID_STATE
 esp_err_t   festa_ensaio(void);              // mostra-a durante um minuto
 bool        festa_ativa(void);
+// O relogio nao tem pilha: sem corrente volta a 1970. Acerta-se pela internet ou, sem ela,
+// pelo telemovel que abrir a pagina. A internet manda sempre.
+esp_err_t   hora_acerta(const char *t);      // segundos desde 1970; INVALID_STATE se a internet ja acertou
+const char *hora_estado(void);               // por_acertar, guardada (de antes de reiniciar), telemovel, internet
 const char *festa_nome(void);                // "" fora da festa
 #endif

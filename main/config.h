@@ -35,6 +35,7 @@
 
 // Hora local, so para saber o dia (festa.c). Belgica; Portugal seria "WET0WEST,M3.5.0/1,M10.5.0"
 #define FUSO           "CET-1CEST,M3.5.0,M10.5.0/3"
+#define SERVIDOR_HORA  "pool.ntp.org"        // sem internet, a pagina da a hora do telemovel
 
 // ---- Rede ----
 #define NOME_PECA      "Garrafa Mágica"      // nome inicial na app; muda-se la
